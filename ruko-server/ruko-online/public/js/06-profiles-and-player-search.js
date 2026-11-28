@@ -1,5 +1,5 @@
 /* ---------- v6: profiles and player search ---------- */
-app.addEventListener('click',e=>{const u=e.target.closest&&e.target.closest('[data-u]');if(u){e.stopPropagation();e.preventDefault();location.hash='#/user/'+encodeURIComponent(u.dataset.u)}},true);
+app.addEventListener('click',e=>{const u=e.target.closest&&e.target.closest('[data-u]');if(u&&!u.closest('#stu')){e.stopPropagation();e.preventDefault();location.hash='#/user/'+encodeURIComponent(u.dataset.u)}},true);
 function goProfile(){if(cur())location.hash='#/user/'+encodeURIComponent(cur().name)}
 $('#myp').onclick=goProfile;
 async function playersView(){app.innerHTML=`<h2>Players</h2><input id="pq" placeholder="Search by username"><div id="pl" class="grid"></div>`;
