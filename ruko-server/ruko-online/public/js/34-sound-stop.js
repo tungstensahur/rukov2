@@ -69,3 +69,18 @@
   document.head.appendChild(s);
  });
 })();
+/* ---------- clicks inside the Studio belong to the Studio ----------
+   A catch-all handler in 06 turns anything tagged data-u into a link to a player's profile. The
+   Studio also tags the screen UI it draws over the viewport with data-u (it is the object's
+   number), so clicking a panel, label, bar or button in the editor jumped out to #/user/0 and lost
+   whatever level was being made. Nothing inside the Studio is a profile link, so those clicks stop
+   here. This file is stamped with its own timestamp on every deploy, so the fix is never served
+   from a browser's cache. */
+(function(){
+ if(window.RKSTUCLICK)return;
+ window.RKSTUCLICK=1;
+ document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t&&t.closest&&t.closest('#stu [data-u]'))e.stopPropagation();
+ },true);
+})();
