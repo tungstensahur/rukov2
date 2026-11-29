@@ -62,7 +62,7 @@
 (function(){
  if(window.RKS_LOADER)return;
  window.RKS_LOADER=1;
- ['60-rukoscript.js','60b-rukoscript-reader.js','60c-rukoscript-editor.js'].forEach(name=>{
+ ['60-rukoscript.js','60b-rukoscript-reader.js','60c-rukoscript-editor.js','60d-rukoscript-screen.js'].forEach(name=>{
   const s=document.createElement('script');
   s.src='js/'+name+'?v='+Date.now();
   s.async=false;
