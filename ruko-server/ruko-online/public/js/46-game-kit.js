@@ -105,16 +105,68 @@
     return 0;
   }
 
+  /* ---------- text a script can change ---------- */
+  // A label, button or bar keeps the words its creator typed and fills in {score}, {coins}, {hp},
+  // {kills}, {time} and {A}…{F} every frame. RukoScript's "text" command goes through setText, which
+  // also writes the words onto the game document, so a rebuild of the UI keeps them.
+  let uiEls = new Map();
+
+  function fill(raw) {
+    const st = live() || {};
+    const vars = st.SV || {};
+    return String(raw == null ? '' : raw).replace(/\{([A-Za-z]+)\}/g, function (m, k) {
+      const key = String(k).toLowerCase();
+      if (key === 'score' || key === 'coins' || key === 'kills' || key === 'time' || key === 'hp') return String(statOf(key));
+      if (/^[a-f]$/.test(key)) { const v = Number(vars[k.toUpperCase()]); return String(isFinite(v) ? Math.round(v * 100) / 100 : 0); }
+      return m;
+    });
+  }
+
+  function paint(el, o, raw) {
+    if (!el) return;
+    el.dataset.rkText = String(raw == null ? '' : raw);
+    if (o && o.ty === 'bar') {
+      const sp = el.querySelector('span');
+      if (sp) sp.textContent = fill(raw);
+      return;
+    }
+    el.textContent = fill(raw);
+  }
+
+  function docObj(u) {
+    const g = game();
+    return u && g && Array.isArray(g.objs) ? g.objs.find(o => o && o.u === u) : null;
+  }
+
+  function setText(u, raw) {
+    const txt = String(raw == null ? '' : raw).slice(0, 120);
+    const o = docObj(u);
+    if (o) o.tx = txt;
+    const el = uiEls.get(u);
+    if (el) paint(el, o, txt);
+    return !!(o || el);
+  }
+
+  function tickText() {
+    if (!uiEls.size) return;
+    for (const [u, el] of uiEls) {
+      const raw = el.dataset.rkText || '';
+      if (raw.indexOf('{') >= 0) paint(el, docObj(u), raw);
+    }
+  }
+
   function buildUI() {
     const g = game();
     if (!g) return;
     if (uiWrap) uiWrap.remove();
+    uiEls = new Map();
     uiWrap = document.createElement('div');
     uiWrap.id = 'rk-ui';
     const list = (g.objs || []).filter(o => o.k === 'u');
     for (const o of list) {
       const d = document.createElement('div');
       d.className = 'rk-u rk-u-' + (o.ty || 'label');
+      if (o.u) { d.dataset.u = o.u; uiEls.set(o.u, d); }
       d.style.left = clampPct(o.x, 5) + '%';
       d.style.top = clampPct(o.y, 5) + '%';
       if (o.ty === 'panel') {
@@ -125,16 +177,17 @@
         d.style.width = clampPct(o.sx, 24) + '%';
         d.style.height = Math.max(6, Math.min(30, +o.sy || 12)) + 'px';
         d.innerHTML = '<i style="width:' + Math.max(0, Math.min(100, statOf(o.st) % 101)) + '%"></i><span></span>';
+        paint(d, o, o.tx || '');
       } else if (o.ty === 'button') {
         d.style.width = clampPct(o.sx, 18) + '%';
         d.style.height = Math.max(28, Math.min(64, +o.sy || 36)) + 'px';
         d.style.display = 'flex';
         d.style.alignItems = 'center';
         d.style.justifyContent = 'center';
-        d.textContent = o.tx || 'Players';
+        paint(d, o, o.tx || 'Players');
         d.onclick = () => { lbOpen = !lbOpen; drawLb(); };
       } else {
-        d.textContent = o.tx || 'Text';
+        paint(d, o, o.tx || 'Text');
         d.style.color = o.c || '#fff';
         d.style.fontSize = Math.max(9, Math.min(48, +o.s || 16)) + 'px';
       }
@@ -292,6 +345,7 @@
     const on = host && host.style.display && host.style.display !== 'none';
     if (!on) {
       if (uiWrap) { uiWrap.remove(); uiWrap = null; }
+      uiEls.clear();
       return;
     }
     const g = game();
@@ -309,6 +363,7 @@
     tickFx(dt);
     tickSounds();
     drawStats();
+    tickText();
     if (lbOpen) drawLb();
   }
 
@@ -316,5 +371,7 @@
   requestAnimationFrame(frame);
 
   window.RKGK.playSound = play;
+  window.RKGK.setText = setText;
+  window.RKGK.fillText = fill;
   window.RKGK.rebuild = () => { uid = ''; };
 })();
