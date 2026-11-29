@@ -144,6 +144,7 @@ const BLOCK_CASES2=[
 "case 'resetPos':r={t,o:sUid(b.o)};break;",
 "case 'opacity':r={t,o:sUid(b.o),p:clamp(b.p,0,100,100)};break;",
 "case 'nameTag':r={t,o:sUid(b.o),m:sStr(b.m,24)};break;",
+"case 'uiText':r={t,o:sUid(b.o),m:sStr(b.m,60)};break;",
 "case 'labelHide':r={t,o:sUid(b.o)};break;",
 "case 'spawnCoin':r={t,o:sUid(b.o),x:clamp(b.x,-60,60,0),y:clamp(b.y,-30,30,0),z:clamp(b.z,-60,60,0)};break;",
 "case 'slowPlayer':r={t,p:clamp(b.p,10,100,40),s:clamp(b.s,.2,20,2)};break;",
@@ -194,6 +195,13 @@ const SERVER_MARKS=[
  [GAME_GET,GAME_GET_NEW,'replace'],
  [JOIN_MARK,JOIN_NEW,'replace'],
  [UID_OLD,UID_NEW,'replace'],
+ // Screen UI (labels, bars, panels, buttons) is placed in the Studio, but this cleaner only knew
+ // platforms, coins, spawns, decorations and weapons, so every label was dropped the moment a game
+ // was published and never reached the players who were meant to read it.
+ ["const k=['p','c','s','d','w'].includes(o&&o.k)?o.k:null;",
+  "const k=['p','c','s','d','w','u'].includes(o&&o.k)?o.k:null;",'replace'],
+ ["   if(k=='w')r.wi=clamp(o.wi,0,5,0)|0;",
+  "   if(k=='u'){r.ty=['label','bar','panel','button'].includes(o.ty)?o.ty:'label';r.tx=String(o.tx==null?'':o.tx).slice(0,60);r.st=['coins','score','kills','hp','time'].includes(o.st)?o.st:'coins';r.sx=clamp(o.sx,1,100,20);r.sy=clamp(o.sy,.5,100,6);r.s=clamp(o.s,8,48,18);r.c=col(o.c)}\n   if(k=='w')r.wi=clamp(o.wi,0,5,0)|0;",'replace'],
  ["const sStr=(v,n)=>",BLOCK_ASSET,'before'],
  ["case 'say':r={t,m:sStr(b.m,80)",BLOCK_CASES3,'before'],
  ["case 'say':r={t,m:sStr(b.m,80)",BLOCK_CASES2,'before'],
