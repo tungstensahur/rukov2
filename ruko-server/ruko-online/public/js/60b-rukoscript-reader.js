@@ -78,6 +78,20 @@
         continue;
       }
 
+      if (/^else\s+if\s+/i.test(code)) {
+        const f = stack[stack.length - 1];
+        if (!f || f.kind !== 'if') { errors.push('Line ' + ln + ': "else if" only works inside an if.'); continue; }
+        if (f.list === f.other) { errors.push('Line ' + ln + ': "else if" has to come before "else".'); continue; }
+        const c = condParse(code.replace(/^else\s+if\s+/i, ''));
+        if (c.err) { errors.push('Line ' + ln + ': ' + c.err); continue; }
+        // "else if" is one more choice inside the else, and one "end" still closes the whole chain.
+        const node2 = B('if', { c: c.c });
+        node2.y = []; node2.n = [];
+        f.other.push(node2);
+        stack.push({ list: c.swap ? node2.n : node2.y, other: c.swap ? node2.y : node2.n, kind: 'if', node: node2, closes: f });
+        continue;
+      }
+
       if (/^else$/i.test(low)) {
         const f = stack[stack.length - 1];
         if (!f || f.kind !== 'if') { errors.push('Line ' + ln + ': "else" only works inside an if.'); continue; }
@@ -87,7 +101,9 @@
 
       if (/^end$/i.test(low)) {
         if (stack.length <= 1) { errors.push('Line ' + ln + ': "end" with nothing open above it.'); continue; }
-        stack.pop();
+        // A chain of "else if" is opened as several if frames, so its one "end" closes all of them.
+        let frame = stack.pop();
+        while (frame && frame.closes && stack.length > 1) frame = stack.pop();
         continue;
       }
 
@@ -184,17 +200,24 @@
     }
     return null;
   }
+  function printIf(b, depth, out, lead) {
+    const pad = '  '.repeat(depth);
+    out.push(pad + (lead || 'if') + ' ' + COND_TEXT(b.c) + ' then');
+    printList(b.y || [], depth + 1, out);
+    const no = b.n || [];
+    // An if that is the only thing in the else is an "else if", and it shares the one "end".
+    if (no.length === 1 && no[0] && no[0].t === 'if') {
+      printIf(no[0], depth, out, 'else if');
+      return;
+    }
+    if (no.length) { out.push(pad + 'else'); printList(no, depth + 1, out); }
+    out.push(pad + 'end');
+  }
   function printList(list, depth, out) {
     const pad = '  '.repeat(depth);
     for (const b of list || []) {
       if (!b) continue;
-      if (b.t === 'if') {
-        out.push(pad + 'if ' + COND_TEXT(b.c) + ' then');
-        printList(b.y || [], depth + 1, out);
-        if ((b.n || []).length) { out.push(pad + 'else'); printList(b.n, depth + 1, out); }
-        out.push(pad + 'end');
-        continue;
-      }
+      if (b.t === 'if') { printIf(b, depth, out); continue; }
       // a while or a wait until is a forever loop with a marker note first, so it is printed back as
       // the line that made it instead of as a loop the writer never typed.
       if (b.t === 'forever' && b.b && b.b[0] && b.b[0].t === 'note') {
