@@ -60,14 +60,16 @@
    The first three language files are fetched by a loader in 48-studio-look.js, which claims
    window.RKS_LOADER the moment the page loads — before this file runs — so asking for them from
    here only returned early and 60d was never fetched at all. So these two are loaded on their own
-   terms instead of behind that flag. Both guard themselves, so a second call changes nothing.
+   terms instead of behind that flag. Each request leaves a flag of its own, so running this file
+   twice asks for them once.
 
    This file is one the server stamps with its own timestamp on every deploy, so nothing loaded
    from here is served from a browser's cache. */
 (function(){
  // The snow is decoration that every screen wants and depends on nothing, so it starts at once.
  // It stays out of the way by itself while a game is being played.
- if(!window.RKSNOW){
+ if(!window.RKS_SNOWASK){
+  window.RKS_SNOWASK=1;
   const s=document.createElement('script');
   s.src='js/61-snow.js?v='+Date.now();
   s.async=false;
@@ -77,7 +79,8 @@
  // exist: the language is fetched after this file runs. A few seconds of looking, then it stops.
  (function wait(n){
   if(window.RKS&&window.RKS.CMD){
-   if(!window.RKS.SCREENTEXT){
+   if(!window.RKS.SCREENTEXT&&!window.RKS_SCREENASK){
+    window.RKS_SCREENASK=1;
     const s=document.createElement('script');
     s.src='js/60d-rukoscript-screen.js?v='+Date.now();
     s.async=false;
