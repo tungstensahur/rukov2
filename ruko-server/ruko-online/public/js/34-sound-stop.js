@@ -54,22 +54,40 @@
   else if(sawGame)stopAll();
  },400);
 })();
-/* ---------- the studio's language, and the snow ----------
-   RukoScript is three files that are only needed on the Studio screen, so they are fetched here
-   instead of being listed in the page. This file is one the server stamps with its own timestamp on
-   every deploy, so a new copy of the language is never served from a browser's cache — which is
-   exactly what happens to a file the page names without a version. Each of the three guards itself.
-   The snow rides on the same loader: it is pure decoration that every screen wants, and it keeps
-   itself out of the way while a game is being played. */
+/* ---------- the rest of the language, and the snow ----------
+   Two files ride along here: the screen-text part of RukoScript, and the snow layer.
+
+   The first three language files are fetched by a loader in 48-studio-look.js, which claims
+   window.RKS_LOADER the moment the page loads — before this file runs — so asking for them from
+   here only returned early and 60d was never fetched at all. So these two are loaded on their own
+   terms instead of behind that flag. Both guard themselves, so a second call changes nothing.
+
+   This file is one the server stamps with its own timestamp on every deploy, so nothing loaded
+   from here is served from a browser's cache. */
 (function(){
- if(window.RKS_LOADER)return;
- window.RKS_LOADER=1;
- ['60-rukoscript.js','60b-rukoscript-reader.js','60c-rukoscript-editor.js','60d-rukoscript-screen.js','61-snow.js'].forEach(name=>{
+ // The snow is decoration that every screen wants and depends on nothing, so it starts at once.
+ // It stays out of the way by itself while a game is being played.
+ if(!window.RKSNOW){
   const s=document.createElement('script');
-  s.src='js/'+name+'?v='+Date.now();
+  s.src='js/61-snow.js?v='+Date.now();
   s.async=false;
   document.head.appendChild(s);
- });
+ }
+ // 60d adds commands to the table 60-rukoscript.js builds, so it has to wait for that table to
+ // exist: the language is fetched after this file runs. A few seconds of looking, then it stops.
+ (function wait(n){
+  if(window.RKS&&window.RKS.CMD){
+   if(!window.RKS.SCREENTEXT){
+    const s=document.createElement('script');
+    s.src='js/60d-rukoscript-screen.js?v='+Date.now();
+    s.async=false;
+    document.head.appendChild(s);
+   }
+   return;
+  }
+  if(n>80)return;
+  setTimeout(()=>wait(n+1),100);
+ })(0);
 })();
 /* ---------- clicks inside the Studio belong to the Studio ----------
    A catch-all handler in 06 turns anything tagged data-u into a link to a player's profile. The
