@@ -75,6 +75,15 @@
   s.async=false;
   document.head.appendChild(s);
  }
+ // The Studio's phone build bar. Small, does nothing until a Studio opens, and it is the one file
+ // that makes placing a block a single tap.
+ if(!window.RKS_TOUCHASK){
+  window.RKS_TOUCHASK=1;
+  const b=document.createElement('script');
+  b.src='js/62-studio-touch.js?v='+Date.now();
+  b.async=false;
+  document.head.appendChild(b);
+ }
  // 60d adds commands to the table 60-rukoscript.js builds, so it has to wait for that table to
  // exist: the language is fetched after this file runs. A few seconds of looking, then it stops.
  (function wait(n){
