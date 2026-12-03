@@ -167,9 +167,11 @@
    <div class="card"><img id="cp" alt=""><label>Rotate</label><input id="cr" type="range" min="-3.14" max="3.14" step=".05" value="${S.rot}">
     <p class="mut" style="font-size:12px">${isP
       ?'Pants work like classic clothing: each leg has its own area, so a picture sits on the leg instead of being stretched over the whole body. Paint the top half only for shorts, or the whole leg for full pants.'
-      :'Shirts work like classic clothing: the chest, the back and the two arms each have their own area, so whatever you paint on an arm becomes the sleeve. Leave the arms blank for a sleeveless shirt, or paint just the top half for short sleeves.'}</p></div>
+      :'Shirts work like classic clothing: the chest, the back and the two arms each have their own area, so whatever you paint on an arm becomes the sleeve. Leave the arms blank for a sleeveless shirt, or use the sleeve length to stop at the top half (short), three quarters (medium) or the wrist (long).'}</p></div>
    <div class="card">${tabs()}
-    <div id="covwrap" style="display:${isP||S.sel=='la'||S.sel=='ra'?'':'none'}"><label>${isP?'Length':'Sleeve length'}</label><select id="cov"><option value="full" ${(isP?(S.lf||{}).length:S.la.length)!='top'?'selected':''}>${isP?'Full pants (down to the ankle)':'Whole arm (long sleeve)'}</option><option value="top" ${(isP?(S.lf||{}).length:S.la.length)=='top'?'selected':''}>${isP?'Shorts (stop above the knee)':'Top half only (short sleeve)'}</option></select></div>
+    <div id="covwrap" style="display:${isP||S.sel=='la'||S.sel=='ra'?'':'none'}"><label>${isP?'Length':'Sleeve length'}</label><select id="cov">${isP
+      ?`<option value="full" ${(S.lf||{}).length!='top'?'selected':''}>Full pants (down to the ankle)</option><option value="top" ${(S.lf||{}).length=='top'?'selected':''}>Shorts (stop above the knee)</option>`
+      :`<option value="full" ${(S.la.length||'full')=='full'?'selected':''}>Whole arm (long sleeve)</option><option value="mid" ${S.la.length=='mid'?'selected':''}>Three quarters of the arm (medium sleeve)</option><option value="top" ${S.la.length=='top'?'selected':''}>Top half only (short sleeve)</option>`}</select></div>
     <div id="pp"></div></div></div>
    <div class="card" style="margin-top:12px"><label>Name</label><input id="cn" maxlength="20" value="${esc(S.name)}">
     <label>Price (Rukos)</label><input id="cpr" type="number" min="0" max="1000" value="${S.price}">
@@ -189,7 +191,9 @@
     x.clip();
     // an arm or leg left bare stays transparent, so the game shows the player's own skin there
     x.clearRect(r.x,r.y,r.w,r.h);
-    const topH=len&&reg.length=='top'?Math.round(r.h*.5):r.h;
+    // how far down the arm the sleeve reaches: short stops at half, medium at three quarters, long at the wrist
+    const frac=len?({top:.5,mid:.75}[reg.length]||1):1;
+    const topH=Math.round(r.h*frac);
     x.fillStyle=reg.col;
     x.fillRect(r.x,r.y,r.w,topH);
     if(reg.im){
@@ -207,7 +211,7 @@
      x.font='bold '+reg.ts+'px sans-serif';
      x.lineWidth=Math.max(2,reg.ts/12);
      x.strokeStyle='#0009';
-     const cy=r.y+(len&&reg.length=='top'?topH/2:r.h/2);
+     const cy=r.y+(frac<1?topH/2:r.h/2);
      x.strokeText(reg.text,r.x+r.w/2,cy,r.w*.9);
      x.fillStyle=reg.tc;
      x.fillText(reg.text,r.x+r.w/2,cy,r.w*.9);
