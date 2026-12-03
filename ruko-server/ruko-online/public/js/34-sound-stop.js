@@ -84,6 +84,14 @@
   b.async=false;
   document.head.appendChild(b);
  }
+ // A page for every game: #/game/<id>, so a game can be looked at and sent to a friend.
+ if(!window.RKS_GAMEPAGEASK){
+  window.RKS_GAMEPAGEASK=1;
+  const p=document.createElement('script');
+  p.src='js/63-game-pages.js?v='+Date.now();
+  p.async=false;
+  document.head.appendChild(p);
+ }
  // 60d adds commands to the table 60-rukoscript.js builds, so it has to wait for that table to
  // exist: the language is fetched after this file runs. A few seconds of looking, then it stops.
  (function wait(n){
