@@ -7,7 +7,9 @@
    This adds one row of big buttons along the top of the viewport, and one idea: pick a piece, tap
    the ground, and it lands exactly there. The piece stays picked, so laying out a whole course is
    tap, tap, tap, then Done. Tapping the top of a block puts the next one on top of it. Tapping
-   something already built selects it, and a bin appears to remove it.
+   something already built selects it, a bin appears to remove it, and dragging a finger across it
+   slides it along the ground. The editor moves a selected object with three little arrows that a
+   thumb cannot hit; this drag does the same job with one finger and nothing to aim at.
 
    Nothing in the editor is changed. It drops the piece with its own Toolbox (which places it where
    the camera looks), then fills in the three position boxes in its own Properties panel with the
@@ -92,6 +94,7 @@
  }
 
  const buzz=ms=>{try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
+ const PHONE=matchMedia('(max-width:980px)');   // dragging a piece is for the phone layout only
  const r2=v=>Math.round(v*100)/100;
  const num=(root,sel,d)=>{const i=root.querySelector(sel),v=i?parseFloat(i.value):NaN;return isFinite(v)?v:d};
 
@@ -178,6 +181,59 @@
   return 1;
  }
 
+ /* ---------- moving what is already built ---------- */
+ /* The editor wraps the selected object in a BoxHelper (its green selection box). That helper is
+    the only handle needed: it carries the object it follows, so a touch can be checked against the
+    object itself, whatever its size or shape, and the same X and Z boxes in Properties can be
+    filled in as the finger moves. */
+ function selRoot(){
+  const stu=document.getElementById('stu');
+  const cv=stu&&stu.querySelector('.stu-vp canvas');
+  if(!cv||!window.THREE)return null;
+  const r=RT.find(x=>x.domElement===cv);
+  if(!r||!r.__rk62s||!r.__rk62c)return null;
+  let bh=null;
+  r.__rk62s.traverse(o=>{if(!bh&&o&&o.object&&o.type==='BoxHelper')bh=o});
+  if(!bh||!bh.object)return null;
+  return {root:bh.object,cam:r.__rk62c,cv};
+ }
+
+ const rayAt=(cam,cv,cx,cy)=>{
+  const b=cv.getBoundingClientRect();
+  if(!b.width||!b.height)return null;
+  const T=window.THREE;
+  const rc=new T.Raycaster();
+  rc.setFromCamera(new T.Vector2(((cx-b.left)/b.width)*2-1,-((cy-b.top)/b.height)*2+1),cam);
+  return rc;
+ };
+
+ /* The flat ground the finger slides the piece across. A horizon-level camera makes this thin, so
+    the plane is the one at the height the piece already sits at, not the floor. */
+ const groundHit=(rc,y)=>{
+  const T=window.THREE;
+  const pl=new T.Plane(new T.Vector3(0,1,0),-y),v=new T.Vector3();
+  return rc.ray.intersectPlane(pl,v)?v:null;
+ };
+
+ const gridNow=()=>{const s=document.querySelector('#stu #snp');const v=s?parseFloat(s.value):NaN;return isFinite(v)&&v>0?v:.5};
+
+ /* Everything about a drag that started on the selected object: where the finger landed, where the
+    piece was, and which of the editor's boxes it will be typed into. */
+ function grab(cx,cy){
+  const t=selRoot();
+  if(!t)return null;
+  const rc=rayAt(t.cam,t.cv,cx,cy);
+  if(!rc||!rc.intersectObject(t.root,true).length)return null;      // the finger is not on it
+  const start=groundHit(rc,t.root.position.y);
+  if(!start)return null;
+  const pp=document.getElementById('pp');
+  const xi=pp&&pp.querySelector('[data-nv="x"]'),zi=pp&&pp.querySelector('[data-nv="z"]');
+  if(!xi||!zi)return null;                                        // screen UI and the like
+  const sx=parseFloat(xi.value),sz=parseFloat(zi.value);
+  if(!isFinite(sx)||!isFinite(sz))return null;
+  return {cam:t.cam,cv:t.cv,at:start,y:t.root.position.y,pp,sx,sz,moved:0};
+ }
+
  /* ---------- the bar ---------- */
  function mount(stu){
   if(!stu||stu.dataset.rk62)return;
@@ -244,26 +300,74 @@
   });
 
   /* A tap is a press and a release in the same place. A look-around or a pinch is not, so those
-     still belong to the editor's own camera: only a still finger places anything. */
-  let px=0,py=0,live=0,drag=0;
+     still belong to the editor's own camera: only a still finger places anything.
+
+     A finger that lands on the selected piece holds it instead, and slides it across the ground.
+     The editor is not told about that press, so its camera stays still while the piece moves. */
+  let px=0,py=0,live=0,drag=0,dg=null,next=null,raf=0;
+
+  const flush=()=>{
+   raf=0;
+   if(!dg||!next)return;
+   const box=dg.pp;
+   const set=(k,v)=>{const i=box&&box.querySelector('[data-nv="'+k+'"]');if(!i)return;
+    if(String(i.value)===String(v))return;i.value=v;i.dispatchEvent(new Event('change'))};
+   set('x',next.x);set('z',next.z);
+   next=null;
+  };
+
   vp.addEventListener('pointerdown',e=>{
    if(!e.target||e.target.tagName!=='CANVAS')return;
    live++;px=e.clientX;py=e.clientY;drag=0;
+   if(dg&&e.pointerId!==dg.id){dg=null;next=null}      // a second finger: the camera can have it
+   if(armed||live>1||!PHONE.matches)return;            // not while a piece is being laid out
+   const g=grab(e.clientX,e.clientY);
+   if(!g)return;
+   g.id=e.pointerId;
+   dg=g;
+   try{e.target.setPointerCapture(e.pointerId)}catch(x){}
+   // a drag should be undoable, so open the same snapshot the editor takes when a box is pressed
+   try{const xi=g.pp.querySelector('[data-nv="x"]');if(xi)xi.dispatchEvent(new Event('focus'))}catch(x){}
+   e.stopPropagation();
   },true);
+
   vp.addEventListener('pointermove',e=>{
    if(!live)return;
-   drag+=Math.abs(e.clientX-px)+Math.abs(e.clientY-py);
+   const dx=e.clientX-px,dy=e.clientY-py;
+   drag+=Math.abs(dx)+Math.abs(dy);
    px=e.clientX;py=e.clientY;
+   if(!dg||e.pointerId!==dg.id)return;
+   dg.moved+=Math.abs(dx)+Math.abs(dy);
+   if(dg.moved<5)return;                               // a finger resting on it must not nudge it
+   const rc=rayAt(dg.cam,dg.cv,e.clientX,e.clientY);
+   const v=rc&&groundHit(rc,dg.y);
+   if(!v)return;
+   const gr=gridNow(),to=Math.round;
+   next={x:r2(to((dg.sx+v.x-dg.at.x)/gr)*gr),z:r2(to((dg.sz+v.z-dg.at.z)/gr)*gr)};
+   if(!raf)raf=requestAnimationFrame(flush);
   },true);
+
   vp.addEventListener('pointerup',e=>{
    const one=live===1;
    live=Math.max(0,live-1);
+   if(dg&&e.pointerId===dg.id){
+    const moved=dg.moved;
+    if(raf){cancelAnimationFrame(raf);raf=0}
+    flush();
+    dg=null;next=null;
+    if(moved>8)buzz(12);
+    return;
+   }
    if(!armed||!one||drag>14)return;
    if(!e.target||e.target.tagName!=='CANVAS')return;
    const bits=armed.split(':');
    if(place(bits[0],bits[1],e.clientX,e.clientY))buzz(16);
   },true);
-  vp.addEventListener('pointercancel',()=>{live=0;drag=99},true);
+
+  vp.addEventListener('pointercancel',()=>{
+   live=0;drag=99;dg=null;next=null;
+   if(raf){cancelAnimationFrame(raf);raf=0}
+  },true);
 
   return {stu,bin};
  }
