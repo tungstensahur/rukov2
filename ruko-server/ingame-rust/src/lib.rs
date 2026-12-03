@@ -24,6 +24,12 @@ fn panic(_info: &PanicInfo) -> ! {
 const MAX_PLATS: usize = 400;
 const STRIDE: usize = 8;
 
+/// How long after walking off a ledge a jump still counts. Small, so it feels like Roblox (you jump
+/// from the floor) without punishing a press that lands one frame late.
+const COYOTE: f64 = 0.08;
+/// A jump pressed just before landing is remembered this long and fires on touchdown.
+const JUMP_BUFFER: f64 = 0.15;
+
 static mut PLATS: [f64; MAX_PLATS * STRIDE] = [0.0; MAX_PLATS * STRIDE];
 static mut OUT: [f64; 16] = [0.0; 16];
 
@@ -210,19 +216,21 @@ pub extern "C" fn rk_step(
         jumping = true;
     }
     let mut jbuf = if want_jump > 0.5 && was_jump <= 0.5 {
-        0.12
+        JUMP_BUFFER
     } else {
         fmax(0.0, jbuf0 - dt)
     };
-    if (want_jump > 0.5 || jbuf > 0.0) && !jumping && (ong || coy < 0.1) && vy <= 0.5 {
+    // A jump is always the whole jump power. There used to be a rule here that cut the rise short
+    // when the button was let go ("hold for max height"), which made a tap a small hop and only a
+    // long press a real jump. Roblox does not work that way: tap and hold give the same height, and
+    // the button only decides when you leave the ground.
+    if (want_jump > 0.5 || jbuf > 0.0) && !jumping && (ong || coy < COYOTE) && vy <= 0.5 {
         vy = jump_power;
         jumping = true;
         jbuf = 0.0;
         ong = false;
         on = 0.0;
         coy = 9.0;
-    } else if jumping && want_jump <= 0.5 && vy > 3.5 {
-        vy = 3.5;
     }
 
     if bounced {
