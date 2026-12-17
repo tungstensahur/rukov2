@@ -9,7 +9,7 @@
  /* ---- what you played last, remembered per account on this device ---- */
  const rkey=()=>{const me=cur();return 'ruko_recent_'+(me&&me.name?String(me.name).toLowerCase():'guest')};
  const recent=()=>{const a=ls.get(rkey(),[]);return Array.isArray(a)?a.filter(r=>r&&r.id):[]};
- const mark=g=>{const id=g&&(g.id||g);if(!id)return;try{const a=recent().filter(r=>r.id!=id);a.unshift({id:id,at:Date.now()});ls.set(rkey(),a.slice(0,8))}catch(e){}};
+ const mark=g=>{const id=g&&(g.id||g);if(!id)return;try{const a=recent().filter(x=>x.id!=id);a.unshift({id:id,at:Date.now()});ls.set(rkey(),a.slice(0,8))}catch(e){}};
 
  /* opening a game counts as playing it, whether it is a server game or solo practice */
  try{const p0=play;play=function(g,s){try{mark(g)}catch(e){}return p0(g,s)}}catch(e){}
@@ -40,7 +40,7 @@
  /* ---------- Games page ---------- */
  function gamesView(){const me=cur();
   app.innerHTML=`<h2>Games <span class="mut" style="font-size:13px;font-weight:400">${games().length} ready to play</span></h2>
-  <input id="gq" placeholder="🔎 Search games, creators or genres" value="${esc(GF.q)}"><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="gsr" style="flex:1;min-width:150px">${[['live','Most players now'],['plays','Most visited'],['new','Newest'],['az','A to Z']].map(([k,n])=>`<option value="${k}" ${GS.sort==k?'selected':''}>${n}</option>`).join('')}</select><button id="gpv" class="${GS.pvp?'on':''}" style="margin:4px 0 10px">⚔️ PVP only</button></div>
+  <input id="gq" type="search" placeholder="Search games, creators or genres" value="${esc(GF.q)}"><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="gsr" style="flex:1;min-width:150px">${[['live','Most players now'],['plays','Most visited'],['new','Newest'],['az','A to Z']].map(([k,n])=>`<option value="${k}" ${GS.sort==k?'selected':''}>${n}</option>`).join('')}</select><button id="gpv" class="${GS.pvp?'on':''}" style="margin:4px 0 10px">⚔️ PVP only</button></div>
   <div class="chips">${['all',...GEN].map(x=>`<button data-gf="${x}" class="${GF.genre==x?'on':''}">${x=='all'?'All':x}</button>`).join('')}</div><div class="grid" id="gg"></div>
   <p class="mut" style="font-size:13px">Looking for something new? <button data-go="create" style="font-size:12px;padding:3px 9px">Build your own game</button></p>`;
   const paint=()=>{const q=(GF.q||'').toLowerCase().trim(),L=games().filter(g=>(!q||(g.name+' '+g.creator+' '+gGenre(g)+' '+(g.desc||'')).toLowerCase().includes(q))&&(GF.genre=='all'||gGenre(g)==GF.genre)&&(!GS.pvp||g.pvp));
