@@ -72,8 +72,8 @@
     if(media)m.setAttribute('media',media);H.appendChild(m);
    };
    meta('description','Ruko — free 3D games in your browser. Play obby courses and coin hunts, dress up your avatar, and build your own game in Ruko Studio.');
-   meta('theme-color','#f4f5fb','(prefers-color-scheme: light)');
-   meta('theme-color','#0f1020','(prefers-color-scheme: dark)');
+   meta('theme-color','#ffffff','(prefers-color-scheme: light)');
+   meta('theme-color','#121215','(prefers-color-scheme: dark)');
    meta('apple-mobile-web-app-title','Ruko');
    if(!H.querySelector('link[rel="icon"]')){
     const l=document.createElement('link');l.rel='icon';
