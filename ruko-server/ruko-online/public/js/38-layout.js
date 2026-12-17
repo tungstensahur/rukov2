@@ -107,13 +107,24 @@
 /* ---------- the catalog page ---------- */
 /* The old page was three rows of cards and a row of dropdowns. This rebuilds it around one item
    worth looking at: a featured item with its picture, price and a button, the best sellers under
-   it, then a toolbar and a grid. Filtering and sorting use the same state as before (CF, likes,
-   sales), so the rest of the site keeps working exactly as it did. */
+   it, and a grid of everything with a filter sidebar beside it. Filtering and sorting use the
+   same state as before (CF, likes, sales), so the rest of the site keeps working exactly as it
+   did. On phones the sidebar sets itself above the items. */
 (function(){
  if(window.RKCAT)return;
  const CAT_CSS=`
-.cat-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;margin-top:4px}
-.cat-wrap>*,.cat-row,.cat-strip{min-width:0}
+.cat-wrap{display:grid;grid-template-columns:228px minmax(0,1fr);gap:24px;align-items:start;margin-top:4px}
+.cat-main{display:grid;gap:24px;min-width:0}
+.cat-wrap>*,.cat-main>*,.cat-row,.cat-strip{min-width:0}
+.cat-side{position:sticky;top:var(--rk-avtop,74px);display:flex;flex-direction:column;gap:6px;margin:0;padding:14px;align-self:start;max-height:calc(100vh - var(--rk-avtop,74px) - 16px);overflow:auto}
+.cat-side-h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:700;margin:8px 0 2px}
+.cat-side input{margin:0}
+.cat-side select{margin:0;width:100%;min-width:0}
+.cat-side .chips{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.cat-side .chips button{padding:6px 10px;font-size:13px;min-height:32px}
+.cat-clear{margin-top:8px;font-size:13px;min-height:34px;background:transparent;border:1px solid var(--bd);color:var(--mut)}
+.cat-clear:hover{color:var(--tx);border-color:var(--bd-2);background:var(--bg-2)}
+.cat-count{font-size:12.5px;color:var(--mut)}
 .cat-hero{display:grid;grid-template-columns:minmax(230px,340px) minmax(0,1fr);gap:22px;align-items:center;
  background:linear-gradient(135deg,rgba(91,75,255,.12),rgba(91,75,255,0) 58%),var(--card);
  border:1px solid var(--bd);border-radius:20px;padding:18px}
@@ -154,7 +165,13 @@
 .cat-bar .selrow{display:flex;gap:8px;flex-wrap:wrap}
 .cat-bar .selrow select{flex:1;min-width:150px;margin:0}
 .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
-@media(max-width:900px){.cat-hero{grid-template-columns:1fr;padding:14px}.cat-title{font-size:23px}.cat-bar{position:static}}
+@media(max-width:900px){
+ .cat-wrap{grid-template-columns:1fr;gap:16px}
+ .cat-side{position:static;max-height:none;overflow:visible}
+ .cat-side .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+ .cat-side .chips button{flex:0 0 auto}
+ .cat-hero{grid-template-columns:1fr;padding:14px}.cat-title{font-size:23px}.cat-bar{position:static}
+}
 `;
  const st=document.createElement('style');
  st.id='rk-cat';
@@ -191,22 +208,32 @@
     <div class="cat-facts"><div><b>${me.owned.includes(feat.id)?'Owned':'🪙 '+feat.price}</b><span>${me.owned.includes(feat.id)?'in your items':'price'}</span></div><div><b>${sales(feat)}</b><span>sold</span></div><div><b>❤ ${LK[feat.id]||0}</b><span>likes</span></div></div>
     <div class="cat-actions"><button class="pri" id="cat-cta">${me.owned.includes(feat.id)?'Open item':'Buy for 🪙 '+feat.price}</button><button id="cat-view">View item</button></div>
    </div></section>`;
+  const side=()=>`<aside class="cat-bar cat-side" aria-label="Catalog filters">
+   <input id="cq" type="search" placeholder="Search items or creators" aria-label="Search items or creators" value="${esc(CF.q)}">
+   <div class="cat-side-h">Category</div>
+   <div class="chips">${[['all','All'],['head','Head'],['face','Face'],['back','Back'],['shirt','Shirts'],['pants','Pants'],['special','✨ Special']].map(([v,n])=>`<button data-sl="${v}" class="${CF.slot==v?'on':''}">${n}</button>`).join('')}</div>
+   <div class="cat-side-h">Sort by</div>
+   ${sel('cs',[['pop','Most popular'],['new','Newest'],['lo','Price: low to high'],['hi','Price: high to low'],['like','Most liked']],CF.sort)}
+   <div class="cat-side-h">Creator</div>
+   ${sel('cr',[['all','All creators'],['ruko','Made by Ruko'],['comm','Community']],CF.src)}
+   <div class="cat-side-h">Ownership</div>
+   ${sel('co',[['all','All items'],['owned','Owned'],['not','Not owned']],CF.own)}
+   <button type="button" id="cat-clear" class="cat-clear">Clear filters</button>
+  </aside>`;
   app.innerHTML=`<h2>Catalog <button id="rf" style="font-size:13px;padding:4px 10px;vertical-align:middle">↻ Refresh</button></h2>
   <div class="cat-wrap">
-   ${hero}
-   ${row('🔥 Top sellers',best.slice(0,6))}
-   ${row('✨ Special items',spec.slice(0,6))}
-   <section>
-    <div class="cat-row-h"><h3>Browse everything</h3></div>
-    <div class="cat-bar">
-     <input id="cq" placeholder="Search items or creators" value="${esc(CF.q)}">
-     <div class="chips">${[['all','All'],['head','Head'],['face','Face'],['back','Back'],['shirt','Shirts'],['pants','Pants'],['special','✨ Special']].map(([v,n])=>`<button data-sl="${v}" class="${CF.slot==v?'on':''}">${n}</button>`).join('')}</div>
-     <div class="selrow">${sel('cs',[['pop','Most popular'],['new','Newest'],['lo','Price: low to high'],['hi','Price: high to low'],['like','Most liked']],CF.sort)}${sel('cr',[['all','All creators'],['ruko','Made by Ruko'],['comm','Community']],CF.src)}${sel('co',[['all','All items'],['owned','Owned'],['not','Not owned']],CF.own)}</div>
-    </div>
-    <div class="cat-grid" id="cg"></div>
-   </section>
+   ${side()}
+   <div class="cat-main">
+    ${hero}
+    ${row('🔥 Top sellers',best.slice(0,6))}
+    ${row('✨ Special items',spec.slice(0,6))}
+    <section class="cat-row">
+     <div class="cat-row-h"><h3>Browse everything</h3><span class="cat-count" id="cat-count"></span></div>
+     <div class="cat-grid" id="cg"></div>
+    </section>
+   </div>
   </div>`;
-  function sel(id,opts,v){return `<select id="${id}">${opts.map(([k,n])=>`<option value="${k}" ${k==v?'selected':''}>${n}</option>`).join('')}</select>`}
+  function sel(id,opts,v){return `<select id="${id}" aria-label="${id=='cs'?'Sort by':id=='cr'?'Creator':'Ownership'}">${opts.map(([k,n])=>`<option value="${k}" ${k==v?'selected':''}>${n}</option>`).join('')}</select>`}
   const wire=()=>app.querySelectorAll('[data-h]').forEach(t=>t.onclick=e=>{if(e.target.closest('.cat-actions'))return;location.hash='#/hat/'+t.dataset.h});
   const paint=()=>{
    const q=CF.q.toLowerCase();
@@ -214,10 +241,12 @@
    const key={pop:h=>-sales(h),new:h=>-(h.at||0),lo:h=>h.price,hi:h=>-h.price,like:h=>-(LK[h.id]||0)}[CF.sort]||(h=>-sales(h));
    L.sort((a,b)=>key(a)-key(b));
    $('#cg').innerHTML=L.map(h=>tile(h,me,top)).join('')||'<p class="mut">Nothing matches your filters.</p>';
+   const cnt=$('#cat-count');if(cnt)cnt.textContent=L.length+(L.length==1?' item':' items');
    wire();
   };
   $('#cq').oninput=e=>{CF.q=e.target.value;paint()};
   app.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{CF.slot=b.dataset.sl;catalog()});
+  $('#cat-clear').onclick=()=>{CF.q='';CF.slot='all';CF.sort='pop';CF.src='all';CF.own='all';catalog()};
   $('#cs').onchange=e=>{CF.sort=e.target.value;paint()};
   $('#cr').onchange=e=>{CF.src=e.target.value;paint()};
   $('#co').onchange=e=>{CF.own=e.target.value;paint()};
