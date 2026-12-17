@@ -1,175 +1,409 @@
 /* ---------- v41: the Ruko look ---------- */
 /* The page only ever carries /js files, so the look ships as a script that adds its own stylesheet.
-   Everything in it is an override, so removing this file puts the old look back. */
+   Everything in it is an override, so removing this file puts the old look back.
+
+   v64: the Roblox-website look. A white top bar with the tilted-square mark and a search box,
+   cobalt blue for actions, pale grey pills for controls, thin hairlines instead of heavy borders,
+   flat cards with small corners, and a dark sign-in page with a tilted wall of game art. Studio
+   (.stu) and the in-game screen (#game) keep their own looks; none of this touches them. */
 (function(){
  if(document.getElementById('rk-theme'))return;
- const CSS=`
-/* ---------- v41: the Ruko look ----------
-   Flat, solid colours on purpose: no gradients, no glass, no glow. A game site should read clearly
-   at a glance — white cards on a cool grey page, one strong accent, chunky buttons, and a dark bar
-   across the top so the frame feels like an app rather than a form.
-   Everything here is an override of the older styles, so removing this file puts the site back. */
 
+ /* The page font: Builder Sans is Roblox's own face and is not free to embed, so Figtree is used
+    as its stand-in and the real thing (or the system font) is the fallback. */
+ try{
+  if(!document.getElementById('rk-font')){
+   const l=document.createElement('link');l.id='rk-font';l.rel='stylesheet';
+   l.href='https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;900&display=swap';
+   document.head.appendChild(l);
+  }
+ }catch(e){}
+
+ /* Sign-in backdrop: a wall of colourful rounded tiles, laid on at an angle and dimmed. It is built
+    here as an SVG so the stylesheet itself stays readable. */
+ let MOSAIC='';
+ try{
+  const COLS=['#335fff','#7c4dff','#ff7a45','#1fae6b','#ff4d8d','#12a3c4','#ffc531','#e5484d','#8b5cf6','#27a96a','#ff9f43','#4aa8ff'];
+  let t='';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+   const i=(r*7+c*3)%COLS.length,x=c*150+(r%2?34:0)-60,y=r*116-40,col=COLS[i];
+   t+="<rect x='"+x+"' y='"+y+"' width='122' height='92' rx='16' fill='"+col+"'/>";
+   t+="<rect x='"+x+"' y='"+y+"' width='122' height='92' rx='16' fill='url(#g)'/>";
+   t+="<circle cx='"+(x+34)+"' cy='"+(y+46)+"' r='17' fill='#fff' fill-opacity='.20'/>";
+   t+="<rect x='"+(x+60)+"' y='"+(y+28)+"' width='40' height='36' rx='8' fill='#fff' fill-opacity='.18'/>";
+  }
+  const svg="<svg xmlns='http://www.w3.org/2000/svg' width='1400' height='1100' viewBox='0 0 1400 1100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#000' stop-opacity='0'/><stop offset='1' stop-color='#000' stop-opacity='.35'/></linearGradient></defs><rect width='1400' height='1100' fill='#121215'/>"+t+"</svg>";
+  MOSAIC='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+ }catch(e){}
+
+ const CSS=`
 :root{
- --bg:#eef0f6;
+ --rk-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='rotate(-12 12 12)'%3E%3Cpath fill-rule='evenodd' d='M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4Zm3.3 4.8v6.4h6.4V8.8Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+:root{
+ --bg:#ffffff;
+ --bg-2:#f2f4f7;
  --card:#ffffff;
- --tx:#12141c;
- --mut:#666c80;
- --ac:#3d5bff;
- --ac-d:#2c46d8;
- --bd:#dde1ee;
- --bd-2:#c8cee0;
+ --tx:#121215;
+ --mut:#5c6170;
+ --ac:#335fff;
+ --ac-d:#1446ff;
+ --bd:#e4e6eb;
+ --bd-2:#d5d7dd;
  --ok:#1f9d63;
- --bad:#e5484d;
- --sh:0 1px 2px rgba(16,20,40,.06);
- --sh-2:0 6px 18px rgba(16,20,40,.10);
- --r:14px;
- --r-lg:18px;
+ --bad:#df281f;
+ --sh:0 1px 2px rgba(18,18,21,.06);
+ --sh-2:0 10px 24px rgba(18,18,21,.12);
+ --r:8px;
+ --r-lg:12px;
+ color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
  :root:not([data-theme="light"]){
-  --bg:#0e1017;--card:#171a24;--tx:#eef1fa;--mut:#9aa1b8;--ac:#6c85ff;--ac-d:#8fa1ff;
-  --bd:#262a38;--bd-2:#333849;--sh:0 1px 2px rgba(0,0,0,.35);--sh-2:0 8px 20px rgba(0,0,0,.45);
+  --bg:#121215;--bg-2:#212326;--card:#191a1f;--tx:#f7f7f8;--mut:#bcbec8;
+  --ac:#335fff;--ac-d:#5c7dff;--bd:#2a2d36;--bd-2:#3d414c;
+  --ok:#39c582;--bad:#e75750;--sh:0 1px 2px rgba(0,0,0,.35);--sh-2:0 10px 24px rgba(0,0,0,.5);
+  color-scheme:dark;
  }
 }
 :root[data-theme="dark"]{
- --bg:#0e1017;--card:#171a24;--tx:#eef1fa;--mut:#9aa1b8;--ac:#6c85ff;--ac-d:#8fa1ff;
- --bd:#262a38;--bd-2:#333849;--sh:0 1px 2px rgba(0,0,0,.35);--sh-2:0 8px 20px rgba(0,0,0,.45);
+ --bg:#121215;--bg-2:#212326;--card:#191a1f;--tx:#f7f7f8;--mut:#bcbec8;
+ --ac:#335fff;--ac-d:#5c7dff;--bd:#2a2d36;--bd-2:#3d414c;
+ --ok:#39c582;--bad:#e75750;--sh:0 1px 2px rgba(0,0,0,.35);--sh-2:0 10px 24px rgba(0,0,0,.5);
+ color-scheme:dark;
 }
 
-html,body{background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.5}
-main{padding:20px 16px 40px}
-h1,h2,h3{letter-spacing:-.01em}
-h2{font-size:25px;font-weight:800;margin:4px 0 16px}
-h3{font-size:17px;font-weight:750}
-h2+.mut,h2 .mut{font-weight:500}
+html,body{
+ background:var(--bg);color:var(--tx);
+ font-family:"Figtree","Builder Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+ font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;
+}
+main{padding:20px 16px 48px}
+h1,h2,h3{letter-spacing:-.015em;color:var(--tx)}
+h2{font-size:25px;font-weight:700;margin:4px 0 16px;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+h3{font-size:17px;font-weight:700}
+h2 .mut,h2 span.mut{font-size:14px;font-weight:400;color:var(--mut)}
 .mut{color:var(--mut)}
+.err{color:var(--bad);font-weight:600}
 a,u{text-underline-offset:2px}
 
-/* ---------- the top bar ---------- */
+/* ---------- the top bar: white, flat, with the mark and the search box ---------- */
 #top{
- background:#12141c;color:#eef1fa;border-bottom:1px solid #000;
- box-shadow:0 2px 10px rgba(10,12,20,.22);
- padding:9px 14px;gap:10px;
+ background:var(--card);color:var(--tx);border-bottom:1px solid var(--bd);
+ box-shadow:none;padding:0 20px;height:60px;gap:10px;align-items:center;
+ position:sticky;top:env(safe-area-inset-top,0px);z-index:30;
 }
-#top .logo{color:#fff;font-weight:900;letter-spacing:.06em;font-size:21px}
-#top nav{gap:6px}
+#top .logo{
+ color:var(--tx);font-weight:900;font-size:21px;letter-spacing:-.01em;margin-right:2px;
+ display:inline-flex;align-items:center;gap:8px;line-height:1;flex:none;
+}
+#top .logo::before{
+ content:"";width:24px;height:24px;flex:none;display:inline-block;background:currentColor;
+ -webkit-mask:var(--rk-mark) center/contain no-repeat;mask:var(--rk-mark) center/contain no-repeat;
+}
+#top nav{gap:2px;align-items:center}
 #top nav button{
- background:transparent;color:#c9cee0;border:1px solid transparent;
- font-weight:650;font-size:14px;border-radius:10px;padding:8px 12px;
+ background:transparent;color:#494d5a;border:1px solid transparent;border-radius:8px;
+ font-weight:600;font-size:14px;padding:7px 11px;min-height:36px;box-shadow:none;gap:6px;
 }
-#top nav button:hover{background:#22252f;color:#fff;border-color:#2c3040}
-#top nav button.on,#top nav button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
-#top>button{background:#1e212b;color:#eef1fa;border:1px solid #2c3040;font-weight:650}
-#top>button:hover{background:#262a36}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #top{background:#0b0d13}}
+#top nav button:hover{background:var(--bg-2);color:var(--tx);border-color:transparent}
+#top nav button.on,#top nav button.pri{background:#edf1ff;color:var(--ac);border-color:transparent}
+#coins,#tkcoins{
+ background:var(--bg-2);border:1px solid transparent;border-radius:8px;
+ padding:5px 10px;font-weight:700;font-size:14px;color:var(--tx);white-space:nowrap;
+}
+#top>button{background:var(--bg-2);border:1px solid transparent;color:var(--tx);font-weight:600;border-radius:8px;padding:7px 12px;font-size:13.5px;box-shadow:none}
+#top>button:hover{background:var(--bd)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #top nav button{color:#bcbec8}:root:not([data-theme="light"]) #top nav button.on,:root:not([data-theme="light"]) #top nav button.pri{background:rgba(51,95,255,.2);color:#9db3ff}}
+:root[data-theme="dark"] #top nav button{color:#bcbec8}
+:root[data-theme="dark"] #top nav button.on,:root[data-theme="dark"] #top nav button.pri{background:rgba(51,95,255,.2);color:#9db3ff}
+#top nav button .ic{font-size:16px;line-height:1}
 
-/* ---------- buttons ---------- */
+/* the search field in the bar (wide screens only, so the tabs are never squeezed on a laptop) */
+.rk-hsearch{
+ display:none;align-items:center;gap:8px;flex:0 1 260px;max-width:300px;min-width:170px;
+ height:38px;padding:0 12px;margin:0 6px;background:var(--bg-2);
+ border:1px solid transparent;border-radius:8px;
+}
+@media (min-width:1200px){.rk-hsearch{display:flex}}
+.rk-hsearch:focus-within{background:var(--card);border-color:var(--ac);box-shadow:0 0 0 2px rgba(51,95,255,.18)}
+.rk-hsearch svg{width:18px;height:18px;color:var(--mut);flex:none}
+.rk-hsearch input{
+ flex:1;min-width:0;width:auto;margin:0;padding:0;height:auto;min-height:0;
+ border:0!important;background:transparent!important;box-shadow:none!important;
+ font-size:14px;font-weight:400;color:var(--tx);
+}
+
+/* ---------- buttons: flat, 8px corners, cobalt for the main action ---------- */
 button{
- border:1px solid var(--bd-2);background:var(--card);color:var(--tx);
- padding:9px 14px;border-radius:11px;font-weight:650;line-height:1.15;
- transition:background .12s,border-color .12s,transform .06s,box-shadow .12s;
- box-shadow:var(--sh);
+ border:1px solid transparent;background:var(--bg-2);color:var(--tx);
+ padding:8px 16px;border-radius:8px;font-weight:600;font-size:14px;line-height:1.2;
+ min-height:36px;cursor:pointer;box-shadow:none;
+ transition:background .12s,border-color .12s,color .12s;
 }
-button:hover{border-color:var(--ac);background:var(--card)}
-button:active{transform:translateY(1px);box-shadow:none}
-button.on{background:var(--ac);border-color:var(--ac);color:#fff}
-button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:750}
+button:hover{background:var(--bd)}
+button:active{transform:none}
+button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+button.pri{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
 button.pri:hover{background:var(--ac-d);border-color:var(--ac-d)}
-button:disabled{opacity:.45;box-shadow:none}
-/* buttons that only carry an icon or a tiny label should not look like cards */
-.chips button,.tabs button,.sc button{box-shadow:none}
+button:disabled{opacity:.45;box-shadow:none;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.chips button,.tabs button,.sc button,.rk-avtabs button{box-shadow:none}
 
-/* ---------- inputs ---------- */
+/* ---------- inputs: pale grey fill, white and ringed on focus ---------- */
 input,select,textarea{
- background:var(--card);border:1px solid var(--bd-2);color:var(--tx);
- border-radius:11px;padding:10px 12px;margin:5px 0 12px;font-weight:500;
- transition:border-color .12s,box-shadow .12s;
+ background:var(--bg-2);border:1px solid transparent;color:var(--tx);
+ border-radius:8px;padding:9px 12px;margin:5px 0 12px;font-weight:400;font-size:14px;
+ min-height:40px;transition:border-color .12s,box-shadow .12s,background .12s;
 }
+select{padding-right:32px}
 input::placeholder,textarea::placeholder{color:var(--mut)}
-input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(61,91,255,.18)}
-label{font-weight:650;font-size:13px;color:var(--mut);display:block;margin-top:8px}
-input[type=color]{height:44px;padding:3px}
-input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--ac)}
-
-/* ---------- cards ---------- */
-.card{
- background:var(--card);border:1px solid var(--bd);border-radius:var(--r-lg);
- padding:16px;box-shadow:var(--sh);
+input:hover,select:hover,textarea:hover{border-color:var(--bd-2)}
+input:focus,select:focus,textarea:focus{
+ outline:0;background:var(--card);border-color:var(--ac);box-shadow:0 0 0 2px rgba(51,95,255,.2);
 }
-.tile,.cat-tile,.wc{box-shadow:var(--sh)}
-.tile:hover,.cat-tile:hover{border-color:var(--ac);box-shadow:var(--sh-2)}
-.tile img{border-radius:12px}
-.gcard{border-radius:12px}
+label{font-weight:600;font-size:12.5px;color:var(--mut);display:block;margin-top:8px}
+input[type=color]{height:44px;padding:3px}
+input[type=range]{padding:0;border:0;background:transparent;min-height:0;accent-color:var(--ac)}
+input[type=checkbox]{min-height:0;width:auto}
+
+/* ---------- cards and listings ---------- */
+.card{
+ background:var(--card);border:1px solid var(--bd);border-radius:12px;
+ padding:16px;box-shadow:none;
+}
+html[data-ui=on] .card{border-radius:12px;padding:16px 18px}
+.tile{cursor:pointer;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
+.tile:hover{transform:translateY(-2px);box-shadow:var(--sh-2);border-color:var(--bd-2)}
+.tile:active{transform:none}
+.tile img{border-radius:10px;background:var(--bg-2)}
+.gcard{border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+html[data-ui=on] .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.wc{box-shadow:none;border-radius:10px}
+.wc.sel{border-color:var(--ac);background:var(--bg-2)}
 
 /* ---------- chips and tabs ---------- */
 .chips{gap:8px;margin:12px 0}
 .chips button{
- padding:7px 13px;border-radius:999px;font-size:13.5px;font-weight:650;
- background:var(--card);border:1px solid var(--bd-2);color:var(--tx);
+ padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600;
+ background:var(--bg-2);border:1px solid transparent;color:var(--tx);min-height:34px;
 }
-.chips button:hover{border-color:var(--ac);color:var(--ac)}
-.chips button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.chips button:hover{background:var(--bd);border-color:transparent;color:var(--tx)}
+.chips button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
 .tabs{
- gap:4px;padding:4px;background:var(--card);border:1px solid var(--bd);
- border-radius:14px;margin:16px 0;box-shadow:var(--sh);
+ gap:4px;padding:4px;background:var(--bg-2);border:0;border-radius:8px;margin:16px 0;box-shadow:none;
 }
 .tabs button{
- flex:1;border:1px solid transparent;background:transparent;box-shadow:none;border-radius:10px;
- font-size:13.5px;font-weight:700;color:var(--mut);padding:9px 10px;line-height:1.15;
+ flex:1;border:0;background:transparent;box-shadow:none;border-radius:6px;
+ font-size:14px;font-weight:600;color:var(--mut);padding:8px 12px;line-height:1.2;min-height:36px;
 }
-.tabs button:hover{background:var(--bg);color:var(--tx)}
-.tabs button.on{background:var(--ac);color:#fff;border:0}
+.tabs button:hover{background:transparent;color:var(--tx)}
+.tabs button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 2px rgba(18,18,21,.16)}
+html[data-ui=on] .tabs{display:inline-flex;flex-wrap:wrap;background:var(--bg-2);border:0;border-radius:8px;padding:4px;margin:0 0 18px}
+html[data-ui=on] .tabs button{flex:0 0 auto;padding:8px 14px;min-height:36px;color:var(--mut);background:transparent}
+html[data-ui=on] .tabs button:hover{background:transparent;color:var(--tx)}
+html[data-ui=on] .tabs button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 2px rgba(18,18,21,.16)}
 
-/* the avatar's own tab strip, so it matches the rest */
-.rk-avtabs{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px;box-shadow:var(--sh)}
+/* the avatar's own tab strip, matched to the rest */
+.rk-avtabs{background:var(--bg-2);border:0;border-radius:8px;padding:4px;box-shadow:none;gap:4px}
 .rk-avtabs button{
- box-shadow:none;border:1px solid transparent;background:transparent;color:var(--mut);
- font-weight:700;border-radius:10px;line-height:1.15;
+ box-shadow:none;border:0;background:transparent;color:var(--mut);font-weight:600;
+ border-radius:6px;line-height:1.2;min-height:38px;
 }
-.rk-avtabs button:hover{background:var(--bg);color:var(--tx);border-color:transparent}
-.rk-avtabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.rk-avtabs button:hover{background:transparent;color:var(--tx);border-color:transparent}
+.rk-avtabs button.on{background:var(--card);color:var(--tx);border-color:transparent;box-shadow:0 1px 2px rgba(18,18,21,.16)}
+html[data-ui=on] .rk-avtabs{background:var(--bg-2);border:0;border-radius:8px;padding:4px}
+html[data-ui=on] .rk-avtabs button{background:transparent;color:var(--mut);border:0}
+html[data-ui=on] .rk-avtabs button.on{background:var(--card);color:var(--tx)}
+
+/* ---------- game tiles: picture, title, info, play ---------- */
+.gcx{
+ padding:0;border:0;background:transparent;box-shadow:none;border-radius:0;
+ display:flex;flex-direction:column;min-width:0;gap:0;height:100%;
+}
+.gcx>img,.gcx>.gcard{
+ width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:12px;
+ margin:0 0 8px;background:var(--bg-2);box-shadow:0 1px 3px rgba(18,18,21,.14);
+ transition:filter .12s ease;
+}
+.gcx:hover>img,.gcx:hover>.gcard{filter:brightness(.93)}
+.gcx>b,.gcx>.gcx-name{font-size:15px;font-weight:700;line-height:1.25;color:var(--tx);display:block;margin:0}
+.gcx .gcx-meta{font-size:12.5px;color:var(--mut);display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:3px}
+.gcx .gcx-by{font-size:12.5px;color:var(--mut);margin-top:2px}
+.gcx .gcx-by u{color:var(--mut);cursor:pointer;text-decoration:none}
+.gcx .gcx-by u:hover{color:var(--ac);text-decoration:underline}
+.gcx .gcx-desc{
+ font-size:13px;color:var(--mut);line-height:1.4;margin:5px 0 4px;min-height:2.7em!important;flex:1 1 auto;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.gcx button[data-g]{width:100%;margin:0;min-height:38px;font-size:14px;font-weight:700}
+.gcx button[data-solo]{width:100%;margin:6px 0 0;font-size:13px;min-height:34px;padding:6px 10px}
+.gcx .rk-gm,.gcx .rk-rep-game{
+ width:auto;margin:4px 0 0;padding:4px 0;min-height:0;font-size:12px;
+ background:none;border:0;color:var(--mut);text-align:left;box-shadow:none;
+}
+.gcx .rk-gm:hover,.gcx .rk-rep-game:hover{color:var(--tx);background:none}
+#gg{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 
 /* ---------- catalog ---------- */
-.cat-hero{background:var(--card) !important;border-radius:var(--r-lg);box-shadow:var(--sh)}
-.cat-hero-art{background:var(--bg);border:1px solid var(--bd)}
-.cat-title{font-weight:850}
+.cat-hero{background:var(--card) !important;border:1px solid var(--bd);border-radius:16px;padding:18px;box-shadow:none}
+.cat-hero-art{background:var(--bg-2);border:0;border-radius:12px}
+.cat-title{font-weight:700;letter-spacing:-.02em}
 .cat-kicker{color:var(--ac)}
-.cat-tile{border-radius:16px}
-.cat-bar{box-shadow:var(--sh);border-radius:14px}
-.cat-flag{font-weight:800}
+.cat-tile{
+ background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;box-shadow:none;
+}
+.cat-tile:hover{transform:translateY(-2px);border-color:var(--bd-2);box-shadow:var(--sh-2)}
+.cat-shot{background:var(--bg-2);border-radius:10px}
+.cat-flag{border-radius:6px;font-weight:700;letter-spacing:0}
+.cat-love{background:rgba(18,18,21,.76);border-radius:6px}
+.cat-bar{background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:none}
+.cat-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
 
 /* ---------- home ---------- */
-.hme{border-radius:var(--r-lg)}
-.hav{background:var(--bg);border-radius:14px}
-.hhd b{font-size:15px;font-weight:750}
+.hgrid{gap:16px}
+.hav{background:var(--bg-2);border-radius:12px;box-shadow:none}
+.hhd b{font-size:15px;font-weight:700}
+.hhd button{font-size:12.5px;padding:5px 10px;min-height:30px}
+#rkstreak{border-color:var(--bd)!important;border-radius:12px}
+.rk-day{border-radius:6px;font-weight:700}
+.rk-dots i{border-radius:99px}
 #app .rkrc b{font-weight:700;font-size:13.5px}
-#app .rkrc img,#app .rkrc .rkgr{border-radius:12px;border:1px solid var(--bd)}
+#app .rkrc img,#app .rkrc .rkgr{border-radius:12px;border:0;box-shadow:0 1px 3px rgba(18,18,21,.14)}
+#app .rkrc:hover img,#app .rkrc:hover .rkgr{outline:0;filter:brightness(.93)}
+.hfl button{border-radius:8px;background:var(--bg-2);font-size:13px}
+.npost{border-top-color:var(--bd)}
 
-/* ---------- item / profile pages ---------- */
+/* ---------- item and profile pages ---------- */
 .stat{gap:22px}
-.stat b{font-size:23px;font-weight:800}
-.hsticky img{border:1px solid var(--bd);border-radius:14px}
+.stat b{font-size:23px;font-weight:700}
+.hsticky img{border:1px solid var(--bd);border-radius:12px;background:var(--bg-2)}
 .hed{gap:18px}
+.stg{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:700}
 
-/* ---------- small print ---------- */
-.err{color:var(--bad);font-weight:600}
-.stg{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:800}
+/* ---------- game page ---------- */
+#app .rk63 h1{font-size:32px;font-weight:700;letter-spacing:-.02em}
+#app .rk63-shot{border-radius:12px;border:0;background:var(--bg-2)}
+#app .rk63-stat{background:var(--bg-2);border:0;border-radius:8px}
+#app .rk63-cta button{border-radius:8px;min-height:46px}
+#app .rk63-play{font-weight:700;font-size:17px}
+#app .rk63-badge{border-radius:6px;border:0}
+#app .rk63-like.on{background:#e0245e;border-color:#e0245e}
+#app .rk63-rep{color:var(--mut)}
+
+/* ---------- the sign-in page: dark canvas, wall of game art, centred mark ---------- */
+html.rk-login{background:#121215}
+html.rk-login body{background:#121215;color:#f7f7f8;overflow-x:hidden}
+html.rk-login body::before{
+ content:"";position:fixed;inset:-30%;z-index:0;pointer-events:none;
+ background:#121215 ${MOSAIC} center/cover no-repeat;
+ transform:rotate(-12deg);opacity:.95;
+}
+html.rk-login body::after{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:radial-gradient(120% 95% at 50% 42%,rgba(18,18,21,.46),rgba(18,18,21,.93));
+}
+html.rk-login #app{position:relative;z-index:1}
+.rw-auth{max-width:440px;margin:0 auto;padding:26px 0 56px}
+.rw-hero{text-align:center;padding:4px 0 18px}
+.rw-logo{
+ display:inline-flex;align-items:center;gap:10px;color:#fff;font-weight:900;font-size:46px;
+ letter-spacing:-.02em;line-height:1;text-shadow:none;
+}
+.rw-logo::before{
+ content:"";width:44px;height:44px;flex:none;background:currentColor;
+ -webkit-mask:var(--rk-mark) center/contain no-repeat;mask:var(--rk-mark) center/contain no-repeat;
+}
+.rw-tag{color:#bcbec8;margin:10px 0 0;font-size:15px;font-weight:400}
+.rw-pills{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.rw-pills span{font-size:12px;background:#ffffff14;border:1px solid #ffffff1f;color:#f7f7f8;padding:5px 11px;border-radius:999px}
+.rw-card{
+ background:#191a1f;border:1px solid #2a2d36;border-radius:8px;padding:18px;margin:0;max-width:100%;
+ color:#f7f7f8;box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+.rw-card .tabs{background:#ffffff12;border:0;border-radius:8px;padding:4px;margin:0 0 14px}
+.rw-card .tabs button{color:#bcbec8;border-radius:6px;font-weight:600}
+.rw-card .tabs button.on{background:#f7f7f8;color:#121215;box-shadow:none}
+.rw-card input{background:#ffffff12;border:1px solid #494d5a;color:#f7f7f8;border-radius:8px;min-height:42px}
+.rw-card input::placeholder{color:#bcbec8}
+.rw-card input:focus{background:#ffffff1c;border-color:#70a0ff;box-shadow:0 0 0 2px rgba(112,160,255,.25)}
+.rw-card .pri{background:var(--ac);border-color:var(--ac);min-height:42px;border-radius:8px;font-size:15px}
+.rw-card .pri:hover{background:var(--ac-d)}
+.rw-fine{color:#bcbec8;font-size:12px;text-align:center;margin:12px 0 0;line-height:1.4}
+.rw-list{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.rw-list li{display:flex;gap:12px;align-items:center;background:#191a1f;border:1px solid #2a2d36;border-radius:8px;padding:12px;color:#f7f7f8}
+.rw-list li>span{font-size:22px;line-height:1;width:28px;text-align:center;flex:none}
+.rw-list b{display:block;font-size:14px}
+.rw-list small{display:block;color:#bcbec8;font-size:12px;line-height:1.35;margin-top:2px}
 
 /* ---------- phones ---------- */
 @media (max-width:600px){
- h2{font-size:22px}
+ h2{font-size:21px}
  main{padding:14px 12px 96px}
- .card{padding:14px;border-radius:16px}
- button{padding:10px 13px}
+ .card{padding:14px;border-radius:12px}
+ button{padding:9px 13px}
+ .grid,#gg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 10px}
+ .gcx>b,.gcx>.gcx-name{font-size:14px}
+ .gcx .gcx-desc{display:none}
+ .gcx button[data-g]{min-height:36px;font-size:13px;margin-top:8px}
+ .gcx button[data-solo]{font-size:12px;min-height:32px}
+ .gcx .gcx-by{display:none}
+ .cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+ .cat-hero{padding:14px;border-radius:14px}
 }
-[data-dev=mobile] #top{background:#12141c}
+@media (max-width:900px){
+ #top{padding:0 12px;height:56px;gap:8px}
+ #top .logo{font-size:19px;gap:6px}
+ #top .logo::before{width:21px;height:21px}
+ #top nav{gap:0}
+}
+[data-dev=mobile] #top{background:var(--card);border-bottom:1px solid var(--bd)}
+[data-dev=mobile] #coins{background:var(--bg-2);color:var(--tx);border-color:transparent}
 [data-dev=mobile] #top nav{
- background:#12141c;border-top:1px solid #000;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
+ background:var(--card);border-top:1px solid var(--bd);
+ box-shadow:0 -2px 10px rgba(18,18,21,.07);
+ padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
 }
-[data-dev=mobile] #top nav button{color:#c9cee0;border:1px solid transparent;border-radius:10px;font-size:11.5px}
-[data-dev=mobile] #top nav button.on{background:var(--ac);color:#fff}
+[data-dev=mobile] #top nav button{color:var(--mut);border-radius:8px;font-weight:600}
+[data-dev=mobile] #top nav button .ic{font-size:19px}
+[data-dev=mobile] #top nav button.on{background:transparent;color:var(--ac);border-color:transparent}
+[data-dev=mobile] #top nav button:active{background:var(--bg-2)}
+#msb{background:var(--card);border-radius:16px 16px 0 0}
+.msi{color:var(--tx);border-bottom-color:var(--bd)}
+.msi .ic{color:var(--mut)}
 `;
+ const st=document.createElement('style');
+ st.id='rk-theme';
+ st.textContent=CSS;
+ document.head.appendChild(st);
+
+ /* The sign-in class, kept in step with the page: when the auth card is on screen the whole page
+    goes dark, the way Roblox's own sign-in page does. */
+ const markLogin=()=>{try{document.documentElement.classList.toggle('rk-login',!!document.querySelector('.rw-auth'))}catch(e){}};
+ try{new MutationObserver(markLogin).observe(app,{childList:true,subtree:true})}catch(e){}
+ addEventListener('hashchange',markLogin);markLogin();
+
+ /* The search field in the top bar. Enter goes to the Games page with that search already typed. */
+ try{
+  const top=document.getElementById('top'),nav=top&&top.querySelector('nav');
+  if(top&&nav&&!top.querySelector('.rk-hsearch')){
+   const d=document.createElement('div');d.className='rk-hsearch';
+   d.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.4 20.4 16.3 16.3"/></svg><input id="rk-hq" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off">';
+   top.insertBefore(d,nav);
+   const inp=d.querySelector('input');
+   inp.addEventListener('keydown',e=>{
+    if(e.key!=='Enter')return;
+    e.preventDefault();
+    const q=inp.value.trim();
+    try{GF.q=q}catch(err){}
+    if(/^#\/games\b/.test(String(location.hash||''))){try{render()}catch(err){}}
+    else location.hash='#/games';
+    inp.blur();
+   });
+  }
+ }catch(e){}
+
  // Faces are shop items now, and their drawings and shop hooks live in their own file. It is
  // started here, the same way 39-clothes.js starts this one: with a timestamp, never a stale copy.
  try{
@@ -188,10 +422,17 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--a
    document.body.appendChild(g);
   }
  }catch(e){}
- const st=document.createElement('style');
- st.id='rk-theme';
- st.textContent=CSS;
- document.head.appendChild(st);
+
+ // The bar never showed which tab you are on; a game site should. The route lives in the hash, so
+ // the matching button is lit from here instead of touching the router.
+ const mark=()=>{
+  const seg=String(location.hash||'').replace(/^#\/?/,'').split('/')[0];
+  document.querySelectorAll('#top nav button').forEach(b=>{
+   const r=b.dataset.r==null?'':b.dataset.r;
+   b.classList.toggle('on',r?r===seg:seg==='');
+  });
+ };
+ addEventListener('hashchange',mark);setTimeout(mark,300);setInterval(mark,1500);
 })();
 /* ---------- v57: the tab icons ----------
    The bars used emoji, which render differently on every phone and read like a chat app rather than
@@ -201,7 +442,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--a
    the avatar tabs) in step. */
 (function(){
  if(window.rkIcons)return;window.rkIcons=1;
- const A='var(--ac,#5b4bff)';
+ const A='var(--ac,#335fff)';
  const S=b=>'<svg class="rki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+b+'</svg>';
  const I={
   home:S('<path d="M3.6 10.7 12 4l8.4 6.7"/><path d="M6 9.5V19a1.6 1.6 0 0 0 1.6 1.6h8.8A1.6 1.6 0 0 0 18 19V9.5"/><path stroke="'+A+'" d="M10.2 20.6v-4.1a1.8 1.8 0 0 1 3.6 0v4.1"/>'),
@@ -253,81 +494,4 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--a
  try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
  paint();[80,400,1200,2600].forEach(t=>setTimeout(paint,t));
  setInterval(paint,2000);
-})();
-/* ---------- v59: the game-site look ----------
-   Same flat colours and the same one accent, but the page should feel like a place you play in
-   rather than a dashboard you fill in: a lit backdrop, cards that sit on a solid edge like arcade
-   panels, buttons that press in when you tap them, and tabs that pop when they are the one you are
-   on. Sizes and spacing stay put, so nothing that already worked moves around. */
-(function(){
- if(document.getElementById('rk-game-look'))return;
- const st=document.createElement('style');st.id='rk-game-look';
- st.textContent=`
-:root{--edge:#c9cfe2;--pop:0 3px 0 var(--edge)}
-html,body{
- background:
-  radial-gradient(1000px 460px at 50% -200px,rgba(61,91,255,.13),transparent 72%),
-  radial-gradient(700px 420px at 96% -60px,rgba(255,210,63,.12),transparent 70%),
-  var(--bg);
- background-attachment:fixed;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--edge:#20242f}}
-:root[data-theme="dark"]{--edge:#20242f}
-
-/* headings read like a level title */
-h2{font-size:27px;font-weight:900;letter-spacing:-.025em;gap:10px}
-h2::before{content:"";width:7px;height:24px;border-radius:4px;background:var(--ac);flex:none}
-h2 .mut,h2 span.mut{font-weight:600}
-
-/* the top bar gets a lit edge and a chunkier active tab */
-#top{background:linear-gradient(180deg,#1b1f2e,#12141c);border-bottom:2px solid #2a2f45}
-#top nav button{border-width:2px;border-radius:12px}
-#top nav button.on,#top nav button.pri{box-shadow:0 2px 0 #1d2c9e}
-#coins,#tkcoins{
- background:#1d2130;border:1px solid #2d3242;border-radius:999px;
- padding:3px 11px;font-weight:800;letter-spacing:.01em;
-}
-
-/* cards sit on a solid edge, and lift when you point at them */
-.card{border-width:2px;border-radius:20px;box-shadow:var(--pop)}
-.tile,.cat-tile,.gcard,.wc{
- border-width:2px;border-radius:20px;box-shadow:var(--pop);
- transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease;
-}
-.tile:hover,.cat-tile:hover,.gcard:hover{transform:translateY(-4px);box-shadow:0 7px 0 var(--edge);border-color:var(--ac)}
-.tile:active,.cat-tile:active{transform:translateY(-1px);box-shadow:0 4px 0 var(--edge)}
-
-/* buttons are keys: they press down */
-button{border-width:2px;border-radius:12px;box-shadow:var(--pop);font-weight:700}
-button:hover{border-color:var(--ac)}
-button:active{transform:translateY(3px);box-shadow:none}
-button.pri{background:var(--ac);border-color:var(--ac-d);box-shadow:0 3px 0 var(--ac-d)}
-button.pri:hover{background:var(--ac-d)}
-button.pri:active{transform:translateY(3px);box-shadow:none}
-button.on{box-shadow:0 3px 0 rgba(0,0,0,.28)}
-.chips button,.tabs button,.sc button{box-shadow:none}
-.chips button{padding:7px 14px}
-.chips button.on{box-shadow:0 2px 0 rgba(0,0,0,.22)}
-
-/* tab strips: the chosen one pops */
-.tabs{border-width:2px;border-radius:16px;box-shadow:var(--pop)}
-.tabs button.on,.rk-avtabs button.on{box-shadow:0 2px 0 rgba(0,0,0,.25)}
-
-/* the avatar plate on Home reads as a stage */
-.hav{box-shadow:inset 0 0 0 2px var(--bd);border-radius:18px}
-
-/* inputs stay calm, they are not toys */
-input,select,textarea{border-width:2px;border-radius:12px}
-`;
- document.head.appendChild(st);
- // The bar never showed which tab you are on; a game site should. The route lives in the hash, so the
- // matching button is lit quietly from here instead of touching the router.
- const mark=()=>{
-  const seg=String(location.hash||'').replace(/^#\/?/,'').split('/')[0];
-  document.querySelectorAll('#top nav button').forEach(b=>{
-   const r=b.dataset.r==null?'':b.dataset.r;
-   b.classList.toggle('on',r?r===seg:seg==='');
-  });
- };
- addEventListener('hashchange',mark);setTimeout(mark,300);setInterval(mark,1500);
 })();
