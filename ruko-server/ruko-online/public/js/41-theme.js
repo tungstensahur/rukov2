@@ -14,7 +14,7 @@
  try{
   if(!document.getElementById('rk-font')){
    const l=document.createElement('link');l.id='rk-font';l.rel='stylesheet';
-   l.href='https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;700&display=swap';
+   l.href='https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;900&display=swap';
    document.head.appendChild(l);
   }
  }catch(e){}
