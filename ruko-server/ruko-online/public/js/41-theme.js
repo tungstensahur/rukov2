@@ -2,7 +2,7 @@
 /* The page only ever carries /js files, so the look ships as a script that adds its own stylesheet.
    Everything in it is an override, so removing this file puts the old look back.
 
-   v64: the Roblox-website look. A white top bar with the tilted-square mark and a search box,
+   v64: the Roblox-website look. A white top bar with the RUKO name and a search box,
    cobalt blue for actions, pale grey pills for controls, thin hairlines instead of heavy borders,
    flat cards with small corners, and a dark sign-in page with a tilted wall of game art. Studio
    (.stu) and the in-game screen (#game) keep their own looks; none of this touches them. */
@@ -14,7 +14,7 @@
  try{
   if(!document.getElementById('rk-font')){
    const l=document.createElement('link');l.id='rk-font';l.rel='stylesheet';
-   l.href='https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;900&display=swap';
+   l.href='https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;700&display=swap';
    document.head.appendChild(l);
   }
  }catch(e){}
@@ -37,9 +37,6 @@
  }catch(e){}
 
  const CSS=`
-:root{
- --rk-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='rotate(-12 12 12)'%3E%3Cpath fill-rule='evenodd' d='M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4Zm3.3 4.8v6.4h6.4V8.8Z'/%3E%3C/g%3E%3C/svg%3E");
-}
 :root{
  --bg:#ffffff;
  --bg-2:#f2f4f7;
@@ -87,19 +84,15 @@ h2 .mut,h2 span.mut{font-size:14px;font-weight:400;color:var(--mut)}
 .err{color:var(--bad);font-weight:600}
 a,u{text-underline-offset:2px}
 
-/* ---------- the top bar: white, flat, with the mark and the search box ---------- */
+/* ---------- the top bar: white, flat, with the name and the search box ---------- */
 #top{
  background:var(--card);color:var(--tx);border-bottom:1px solid var(--bd);
  box-shadow:none;padding:0 20px;height:60px;gap:10px;align-items:center;
  position:sticky;top:env(safe-area-inset-top,0px);z-index:30;
 }
 #top .logo{
- color:var(--tx);font-weight:900;font-size:21px;letter-spacing:-.01em;margin-right:2px;
- display:inline-flex;align-items:center;gap:8px;line-height:1;flex:none;
-}
-#top .logo::before{
- content:"";width:24px;height:24px;flex:none;display:inline-block;background:currentColor;
- -webkit-mask:var(--rk-mark) center/contain no-repeat;mask:var(--rk-mark) center/contain no-repeat;
+ color:var(--tx);font-weight:900;font-size:22px;letter-spacing:-.01em;margin-right:4px;
+ display:inline-flex;align-items:center;line-height:1;flex:none;
 }
 #top nav{gap:2px;align-items:center}
 #top nav button{
@@ -292,7 +285,7 @@ html[data-ui=on] .rk-avtabs button.on{background:var(--card);color:var(--tx)}
 #app .rk63-like.on{background:#e0245e;border-color:#e0245e}
 #app .rk63-rep{color:var(--mut)}
 
-/* ---------- the sign-in page: dark canvas, wall of game art, centred mark ---------- */
+/* ---------- the sign-in page: dark canvas, wall of game art, centred name ---------- */
 html.rk-login{background:#121215}
 html.rk-login body{background:#121215;color:#f7f7f8;overflow-x:hidden}
 html.rk-login body::before{
@@ -308,12 +301,8 @@ html.rk-login #app{position:relative;z-index:1}
 .rw-auth{max-width:440px;margin:0 auto;padding:26px 0 56px}
 .rw-hero{text-align:center;padding:4px 0 18px}
 .rw-logo{
- display:inline-flex;align-items:center;gap:10px;color:#fff;font-weight:900;font-size:46px;
+ display:inline-flex;align-items:center;color:#fff;font-weight:900;font-size:48px;
  letter-spacing:-.02em;line-height:1;text-shadow:none;
-}
-.rw-logo::before{
- content:"";width:44px;height:44px;flex:none;background:currentColor;
- -webkit-mask:var(--rk-mark) center/contain no-repeat;mask:var(--rk-mark) center/contain no-repeat;
 }
 .rw-tag{color:#bcbec8;margin:10px 0 0;font-size:15px;font-weight:400}
 .rw-pills{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px}
@@ -354,8 +343,7 @@ html.rk-login #app{position:relative;z-index:1}
 }
 @media (max-width:900px){
  #top{padding:0 12px;height:56px;gap:8px}
- #top .logo{font-size:19px;gap:6px}
- #top .logo::before{width:21px;height:21px}
+ #top .logo{font-size:19px}
  #top nav{gap:0}
 }
 [data-dev=mobile] #top{background:var(--card);border-bottom:1px solid var(--bd)}
