@@ -76,9 +76,33 @@
   }).join('');
  };
 
+ /* ---------- a private draft is saved once, before the first upload ---------- */
+ function gameBody(g){
+  const val=(id,fb)=>{try{const e=document.getElementById(id);return e&&e.value!=null&&e.value!==''?e.value:fb}catch(e){return fb}};
+  return {name:String(val('gn',g.name||'Untitled')).trim()||'Untitled',desc:String(val('gd',g.desc||'')).trim(),genre:g.genre||'Obby',mode:'custom',sky:g.sky||'#8fd3ff',ground:'#5bd16a',size:16,seed:1,
+   spd:+val('sp',+g.spd||7)||7,jmp:+val('jp',+g.jmp||9)||9,grav:+val('gr',+g.grav||22)||22,coinN:25,cps:false,
+   light:+g.light||1,fog:g.fog!==false,killY:+g.killY||-15,pvp:!!g.pvp,hp:+g.hp||100,resp:+g.resp||3,
+   weapons:g.weapons||[],startW:Array.isArray(g.startW)?g.startW:(g.startW>=0?[g.startW]:[]),
+   objs:JSON.parse(JSON.stringify(g.objs||[])),scripts:JSON.parse(JSON.stringify(g.scripts||[])),stats:(g.stats||[]).slice(0,6)};
+ }
+ function ensureServerGame(){
+  const g=ge();
+  if(!g)return Promise.resolve('');
+  if(g.editId)return Promise.resolve(gid());
+  const id=stableId(g);
+  if(!id)return Promise.resolve('');
+  return api('/api/games',Object.assign(gameBody(g),{id,update:false,draft:true})).then(r=>{
+   if(!r||r.error||!r.id)return {error:(r&&r.error)||'Could not save your game before uploading.'};
+   g.editId=r.id;g.id=r.id;g.draft=true;
+   try{const c=ge()||g;if(c&&typeof CODEP==='function')CODEP()}catch(e){}
+   try{if(typeof RKDRAFTS!=='undefined'&&RKDRAFTS.inject)RKDRAFTS.inject()}catch(e){}
+   return r.id;
+  },()=>({error:'Could not save your game before uploading.'}));
+ }
+
  /* ---------- pick and upload a file ---------- */
  function pick(path,key,kind){
-  const g=gid();
+  const g=ge();
   if(!g)return say('Save this game once, then you can upload.');
   const inp=document.createElement('input');
   inp.type='file';
@@ -92,15 +116,23 @@
    const done=data=>{
     if(!data)return;
     if(data.length>(kind=='snd'?MAXSND:MAXIMG))return say(kind=='snd'?'That sound is too big. Try one under 250 KB.':'That picture is too big. Try a smaller one.');
-    say('Uploading…');
-    api('/api/assets/upload',{game:g,kind,name:String(f.name||'').slice(0,40),data}).then(r=>{
-     if(!r||!r.id){say((r&&r.error)||'Upload failed. Try again.');return}
-     const tgt=getAt(path);
-     if(tgt){setKey(tgt,key,r.id);try{codeSave()}catch(e){}}
-     reload();
-     say('Uploaded.',true);
-     try{codeRender()}catch(e){}
-    },()=>say('Upload failed. Try again.'));
+    ensureServerGame().then(id=>{
+     if(!id)return;
+     if(id.error){say(id.error);return}
+     say('Uploading…');
+     api('/api/assets/upload',{game:id,kind,name:String(f.name||'').slice(0,40),data}).then(r=>{
+      if(!r||!r.id){say((r&&r.error)||'Upload failed. Try again.');return}
+      const tgt=getAt(path);
+      if(tgt){setKey(tgt,key,r.id);try{codeSave()}catch(e){}}
+      const g2=ge();
+      if(g2&&g2.draft&&g2.editId){
+       try{api('/api/games',Object.assign(gameBody(g2),{id:g2.editId,update:true,draft:true}))}catch(e){}
+      }
+      reload();
+      say('Uploaded.',true);
+      try{codeRender()}catch(e){}
+     },()=>say('Upload failed. Try again.'));
+    });
    };
    const fr=new FileReader();
    fr.onload=()=>{
