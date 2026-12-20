@@ -32,7 +32,9 @@ const CORE_MARKS=[
  ["if(f.i>=f.list.length){if(f.rep&&--f.n>0)","if(f.i>=f.list.length){if(f.wl){if(!scCond(f.wl)||(f.wc=(f.wc||0)+1)>500){run.stack.pop();continue}f.i=0;continue}if(f.rep&&--f.n>0)",'replace'],
  // The tracer drawn the instant you fire predicts the shot locally; it reaches as far as the weapon
  // does, and a shotgun shows its pellets instead of a single line.
- ["if(d.t=='gun'){const L=Math.min(d.rng,45);tracer([p.x,p.y+1.6,p.z],[p.x+dx*L,p.y+1.6+A.s*L,p.z+dz*L])}","if(d.t=='gun'){const L=Math.min(d.rng,d.m=='sniper'?170:45),np=Math.max(1,Math.min(8,d.pel|0||1));for(let k=0;k<np;k++){const a=np>1?(Math.random()-.5)*(d.spr||0)*Math.PI/180*.8:0,ax=dx*Math.cos(a)-dz*Math.sin(a),az=dx*Math.sin(a)+dz*Math.cos(a);tracer([p.x,p.y+1.6,p.z],[p.x+ax*L,p.y+1.6+A.s*L,p.z+az*L])}}",'replace']
+ ["if(d.t=='gun'){const L=Math.min(d.rng,45);tracer([p.x,p.y+1.6,p.z],[p.x+dx*L,p.y+1.6+A.s*L,p.z+dz*L])}","if(d.t=='gun'){const L=Math.min(d.rng,d.m=='sniper'?170:45),np=Math.max(1,Math.min(8,d.pel|0||1));for(let k=0;k<np;k++){const a=np>1?(Math.random()-.5)*(d.spr||0)*Math.PI/180*.8:0,ax=dx*Math.cos(a)-dz*Math.sin(a),az=dx*Math.sin(a)+dz*Math.cos(a);tracer([p.x,p.y+1.6,p.z],[p.x+ax*L,p.y+1.6+A.s*L,p.z+az*L])}}",'replace'],
+ // Block conditions can ask greater/less/equal plus at least, at most and not equal.
+ ["const scCond=c=>{if(!c)return false;if(c.v=='chance')return Math.random()*100<c.n;const lhs=scVal(c.v),rhs=c.v2?scVal(c.v2):c.n;return c.o=='>'?lhs>rhs:c.o=='<'?lhs<rhs:Math.abs(lhs-rhs)<.001};","const scCond=c=>{if(!c)return false;if(c.v=='chance')return Math.random()*100<c.n;const lhs=scVal(c.v),rhs=c.v2?scVal(c.v2):c.n;return c.o=='>'?lhs>rhs:c.o=='<'?lhs<rhs:c.o=='>='?lhs>=rhs:c.o=='<='?lhs<=rhs:c.o=='!='?Math.abs(lhs-rhs)>.001:Math.abs(lhs-rhs)<.001};",'replace']
 ];
 let coreCache=null;
 function coreSource(){
@@ -95,9 +97,9 @@ try{raiseUploadLimits()}catch(e){console.error('boot.js: could not raise upload 
 // so anything using them was silently deleted on save (and then gone when the editor reopened).
 // These two snippets teach the sanitizer the rest of the editor's blocks.
 const BLOCK_CASES="case 'note':r={t,m:sStr(b.m,120)};break;\n  case 'shake':r={t,s:clamp(b.s,.1,5,.6)};break;\n  case 'coins':r={t,n:clamp(b.n,-999,999,10)|0};break;\n  case 'launch':r={t,n:clamp(b.n,1,60,18)};break;\n  case 'freeze':r={t,s:clamp(b.s,.1,30,2)};break;\n  case 'fog':r={t,k:['off','near','far'].includes(b.k)?b.k:'near'};break;\n  case 'ru':r={t,c:sCond(b.c),b:sBlocks(b.b,d+1)};break;\n  case 'waitUntil':r={t,c:sCond(b.c)};break;\n  case 'scale':r={t,o:sUid(b.o),p:clamp(b.p,0,400,200),s:clamp(b.s,0,20,1)};break;\n  case 'fade':r={t,o:sUid(b.o),p:clamp(b.p,0,100,0),s:clamp(b.s,0,20,1)};break;\n  case 'turn':r={t,o:sUid(b.o),deg:clamp(b.deg,-360,360,90),s:clamp(b.s,0,20,1)};break;\n  case 'face':r={t,o:sUid(b.o)};break;\n  ";
-const TRIGGER_CASES="else if(t=='release')H={t,o:sUid(h.o)};else if(t=='near')H={t,n:clamp(h.n,1,60,5),o:sUid(h.o)};else if(t=='press')H={t,k:['space','shift','control','f','e','r','1','2'].includes(h.k)?h.k:'space'};else if(t=='jump')H={t};else if(t=='land')H={t};else if(t=='fall')H={t,n:clamp(h.n,-200,200,-15)};else if(t=='die')H={t}";
+const TRIGGER_CASES="else if(t=='release')H={t,o:sUid(h.o)};else if(t=='near')H={t,n:clamp(h.n,1,60,5),o:sUid(h.o)};else if(t=='press')H={t,k:['space','shift','control','f','e','r','1','2'].includes(h.k)?h.k:'space'};else if(t=='jump')H={t};else if(t=='land')H={t};else if(t=='fall')H={t,n:clamp(h.n,-200,200,-15)};else if(t=='die')H={t};else if(t=='event')H={t,m:sStr(h.m,30)};else if(t=='coin')H={t};else if(t=='hpBelow')H={t,n:clamp(h.n,0,1000,25)};else if(t=='uiButton')H={t,o:sUid(h.o)}";
 // Two small validators the newer blocks need: an uploaded file id, and a value name.
-const BLOCK_ASSET="const sA=v=>/^a[0-9a-z]{4,12}$/.test(String(v))?String(v):'';const sV=v=>['score','A','B','C','D','E','F','y','px','pz','time','coins','hp','kills'].includes(v)?v:'score';\n";
+const BLOCK_ASSET="const sA=v=>/^a[0-9a-z]{4,12}$/.test(String(v))?String(v):'';const sV=v=>['score','A','B','C','D','E','F','y','px','pz','time','coins','hp','kills','deaths'].includes(v)?v:'score';\n";
 // A block whose object field was left empty used to be saved as the literal text "undefined",
 // which then pointed at no object and showed up as a missing object in the editor.
 const UID_OLD="test(String(v))?String(v):''";
@@ -179,7 +181,21 @@ const BLOCK_CASES3=[
 "case 'timerVar':r={t,v:sV(b.v)};break;",
 "case 'hudMix':r={t,m:sStr(b.m,60),v:sV(b.v)};break;"
 ].join('\n  ');
+// The block editor's newest pack: time of day, fog range, events, screen control, explosions and more.
+const BLOCK_CASES4=[
+"case 'timeOfDay':r={t,k:['dawn','day','sunset','night'].includes(b.k)?b.k:'day'};break;",
+"case 'fogDist':r={t,near:clamp(b.near,1,400,25),far:clamp(b.far,2,900,120)};break;",
+"case 'voidY':r={t,n:clamp(b.n,-200,50,-20)};break;",
+"case 'setHealth':r={t,n:clamp(b.n,1,500,100)};break;",
+"case 'explode':r={t,o:sUid(b.o),r:clamp(b.r,1,60,10),n:clamp(b.n,0,500,35)};break;",
+"case 'emit':r={t,m:sStr(b.m,30)};break;",
+"case 'uiShow':r={t,o:sUid(b.o),on:b.on=='show'?'show':'hide'};break;",
+"case 'silence':r={t};break;"
+].join('\n  ');
+const S_COND_OLD="const sCond=c=>{c=c||{};const v=['score','A','B','C','y','time','coins','chance'].includes(c.v)?c.v:'score',v2=['score','A','B','C'].includes(c.v2)?c.v2:undefined;const r={v,o:['>','<','='].includes(c.o)?c.o:'>'};if(v2)r.v2=v2;else r.n=clamp(c.n,-99999,99999,0);return r};";
+const S_COND_NEW="const sCond=c=>{c=c||{};const VV=['score','A','B','C','D','E','F','y','px','pz','time','coins','hp','kills','deaths','chance'];const v=VV.includes(c.v)?c.v:'score',v2=(c.v2&&c.v2!='chance'&&VV.includes(c.v2))?c.v2:undefined;const r={v,o:['>','<','=','>=','<=','!='].includes(c.o)?c.o:'>'};if(v2)r.v2=v2;else r.n=clamp(c.n,-99999,99999,0);return r};";
 const SERVER_MARKS=[
+ [S_COND_OLD,S_COND_NEW,'replace'],
  ["['score','A','B','C']","['score','A','B','C','D','E','F']",'replace-all'],
  ["['A','B','C']","['A','B','C','D','E','F']",'replace-all'],
  ["list.slice(0,80)","list.slice(0,300)",'replace'],
@@ -202,7 +218,9 @@ const SERVER_MARKS=[
   "const k=['p','c','s','d','w','u'].includes(o&&o.k)?o.k:null;",'replace'],
  ["   if(k=='w')r.wi=clamp(o.wi,0,5,0)|0;",
   "   if(k=='u'){r.ty=['label','bar','panel','button'].includes(o.ty)?o.ty:'label';r.tx=String(o.tx==null?'':o.tx).slice(0,60);r.st=['coins','score','kills','hp','time'].includes(o.st)?o.st:'coins';r.sx=clamp(o.sx,1,100,20);r.sy=clamp(o.sy,.5,100,6);r.s=clamp(o.s,8,48,18);r.c=col(o.c)}\n   if(k=='w')r.wi=clamp(o.wi,0,5,0)|0;",'replace'],
+ ["v:['A','B','C','D','E','F'].includes(h.v)?h.v:'A'","v:['score','A','B','C','D','E','F'].includes(h.v)?h.v:'A'",'replace'],
  ["const sStr=(v,n)=>",BLOCK_ASSET,'before'],
+ ["case 'say':r={t,m:sStr(b.m,80)",BLOCK_CASES4,'before'],
  ["case 'say':r={t,m:sStr(b.m,80)",BLOCK_CASES3,'before'],
  ["case 'say':r={t,m:sStr(b.m,80)",BLOCK_CASES2,'before'],
  ["case 'say':r={t,m:sStr(b.m,80)",BLOCK_CASES,'before'],
@@ -246,7 +264,7 @@ http.createServer=function(handler){
    try{
     let html=fs.readFileSync(path.join(__dirname,'public','index.html'),'utf8');
     // The late overlays are added here, so the page file itself stays untouched.
-    ['30-hat-three.js','31-home-games.js','32-hat-builder.js','33-studio-upgrades.js','34-sound-stop.js','35-game-saves.js','36-tickets.js','38-layout.js','39-clothes.js','40-game-touch.js','41-theme.js','42-ingame-chat.js','43-studio-cpp.js','44-ingame-rust.js','46-game-kit.js','47-studio-code.js'].forEach(name=>{
+    ['30-hat-three.js','31-home-games.js','32-hat-builder.js','33-studio-upgrades.js','34-sound-stop.js','35-game-saves.js','36-tickets.js','38-layout.js','39-clothes.js','40-game-touch.js','41-theme.js','42-ingame-chat.js','43-studio-cpp.js','44-ingame-rust.js','46-game-kit.js','64-block-studio.js'].forEach(name=>{
      if(html.indexOf(name)>=0)return;
      // The version is the file's own timestamp, so a changed overlay is never served from cache.
      const hv=Math.round(fs.statSync(path.join(__dirname,'public','js',name)).mtimeMs);

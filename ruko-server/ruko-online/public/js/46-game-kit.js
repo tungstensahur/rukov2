@@ -169,6 +169,7 @@
       if (o.u) { d.dataset.u = o.u; uiEls.set(o.u, d); }
       d.style.left = clampPct(o.x, 5) + '%';
       d.style.top = clampPct(o.y, 5) + '%';
+      if (o.hid) d.style.display = 'none';
       if (o.ty === 'panel') {
         d.style.width = clampPct(o.sx, 30) + '%';
         d.style.height = clampPct(o.sy, 12) + '%';
@@ -372,6 +373,13 @@
 
   window.RKGK.playSound = play;
   window.RKGK.setText = setText;
+  window.RKGK.setShown = function (u, on) {
+    const o = docObj(u);
+    if (o) o.hid = !on;
+    const el = uiEls.get(u);
+    if (el) el.style.display = on ? '' : 'none';
+    return !!(o || el);
+  };
   window.RKGK.fillText = fill;
   window.RKGK.rebuild = () => { uid = ''; };
 })();
