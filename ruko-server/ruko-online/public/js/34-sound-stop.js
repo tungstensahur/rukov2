@@ -6,7 +6,8 @@
 (function(){
  if(window.RKSOUNDSTOP)return;
  window.RKSOUNDSTOP=1;
- const A=window.Audio; if(!A)return;
+ const A=window.Audio;
+ if(!A)return;
 
  const live=new Set();
  function Tracked(){
@@ -64,31 +65,84 @@
 (function(){
  // The snow is decoration that every screen wants and depends on nothing, so it starts at once.
  // It stays out of the way by itself while a game is being played.
- if(!window.RKS_SNOWASK
-^ÂˆÚ[™İË”’Ô×ÔÓ“ÕĞTÒÏLNÂˆÛÛœİÏYØİ[Y[˜Ü™X]Q[[Y[
-	ÜØÜš\	ÊNÂˆËœÜ˜ÏIÚœËÍŒK\Û›İËšœÏİIÊÑ]K››İÊ
-NÂˆË˜\Ş[˜ÏY˜[ÙNÂˆØİ[Y[šXY˜\[™Ú[
-ÊNÂˆBˆËÈHİY[ÉÜÈÛ™HZ[˜\‹ˆÛX[Ù\È›İ[™È[[HİY[ÈÜ[œË[™]\ÈHÛ™Hš[BˆËÈ]XZÙ\ÈXÚ[™ÈH›ØÚÈHÚ[™ÛH\‚šYŠ]Ú[™İË”’Ô×ÕÕPÒTÒÊ^ÂˆÚ[™İË”’Ô×ÕÕPÒTÒÏLNÂˆÛÛœİYØİ[Y[˜Ü™X]Q[[Y[
-	ÜØÜš\	ÊNÂˆ‹œÜ˜ÏIÚœËÍŒ‹\İY[Ë]İXÚšœÏİIÊÑ]K››İÊ
-NÂˆ‹˜\Ş[˜ÏY˜[ÙNÂˆØİ[Y[šXY˜\[™Ú[
-ŠNÂˆBˆËÈHYÙH›Üˆ]™\HØ[YNˆËÙØ[YKÏY‹ÛÈHØ[YHØ[ˆ™HÛÚÙY][™Ù[ÈHœšY[™‚ˆYŠ]Ú[™İË”’Ô×ÑĞSQTQÑPTÒÊ^ÂˆÚ[™İË”’Ô×ÑĞSQTQÑPTÒÏLNÂˆÛÛœİYØİ[Y[˜Ü™X]Q[[Y[
-	ÜØÜš\	ÊNÂˆœÜ˜ÏIÚœËÍŒËYØ[YK\YÙ\ËšœÏİIÊÑ]K››İÊ
-NÂˆ˜\Ş[˜ÏY˜[ÙNÂˆØİ[Y[šXY˜\[™Ú[
-
-NÂˆBˆËÈHÛ^\ØÜš\Y[Ûˆ
-Œ
-H\È›ÈÛ™Ù\ˆ™]ÚYˆHÛÙHXˆ\È›ØÚÈÛÙ[™È›İË‚ŸJJ
-NÂ‹ÊˆKKKKKKKKKHÛXÚÜÈ[œÚYHHİY[È™[Û™ÈÈHİY[ÈKKKKKKKKKBˆHØ]ÚX[[™\ˆ[ˆˆ\›œÈ[][™ÈYÙÙY]K]H[ÈH[šÈÈH^Y\‰ÜÈ›Ùš[KˆBˆİY[È[ÛÈYÜÈHØÜ™Y[ˆRH]˜]ÜÈİ™\ˆHšY]ÜÜÚ]]K]H
-]\ÈHØš™Xİ	ÜÂˆ[X™\ŠKÛÈÛXÚÚ[™ÈH[™[X™[˜\ˆÜˆ]Ûˆ[ˆHY]Üˆ[\Yİ]ÈËİ\Ù\‹Ì[™ÜİˆÚ]]™\ˆ]™[Ø\È™Z[™ÈXYKˆ›İ[™È[œÚYHHİY[È\ÈH›Ùš[H[šËÛÈÜÙHÛXÚÜÈİÜˆ\™Kˆ\Èš[H\Èİ[\YÚ]]ÈİÛˆ[Y\İ[\Ûˆ]™\H\ŞKÛÈHš^\È™]™\ˆÙ\™Yˆœ›ÛHHœ›İÜÙ\‰ÜÈØXÚKˆ
-‹ÂŠ[˜İ[ÛŠ
-^ÂˆYŠÚ[™İË”’ÔÕPÓPÒÊ\™]\›ÂˆÚ[™İË”’ÔÕPÓPÒÏLNÂˆØİ[Y[˜Y]™[\İ[™\Š	ØÛXÚÉËOOÂˆÛÛœİYK\™Ù]ÂˆYŠ	‰˜ÛÜÙ\İ	‰˜ÛÜÙ\İ
-	ÈÜİHÙ]K]WIÊJYKœİÜ›ÜYØ][ÛŠ
-NÂˆKYJNÂŸJJ
-NÂ‹ÊˆKKKKKKKKKHšY[ÜÈ]š[HÚÛHØ[YHØÜ™Y[ˆKKKKKKKKKH
-‹ÂŠ[˜İ[ÛŠ
-^ÂˆYŠÚ[™İË”’Ì’QSÊ\™]\›ÂˆÚ[™İË”’Ì’QSÏLNÂˆ^ÂˆYŠ\[ÙˆĞUÈOOIİ[™Yš[™Y	Ê^ØÛÛœİÏPĞUË™š[™
-OÌOOOIØ\ÜÙ]ÉÊNÚYŠÊXÖÌWOIÔXİ\™\ËšY[ÜÈ[™Ûİ[™	ßBˆXØ]Ú
-J^ßBˆ^ÂˆYŠ\[Ùˆ“ÈOOIİ[™Yš[™Y	Ê^Âˆ“ËšY[Ï^ØÎ‰Ø\ÜÙ]ÉËYÎ‰ü'ã«	Ë‰Ô^HHšY[ÈXÜ›ÜÜÈHÚÛHØÜ™Y[‰Ë–ÖÉİ	Ë	Ô^HšY[È	×KÉØIË	Ø\ÜÙ]	ËÚÚ[™‰İšY	ßWKÉİ	Ë	ÈXÜ›ÜÜÈHÚÛHØÜ™Y[ˆ	×KÉÚÉË	ÜÙ[	ËÛÎ–ÖÉÛÛÜ	Ë	ÛÛˆ™\X]	×KÉÛÛ˜ÙIË	ÛÛ˜ÙI×W_WKÉİ	Ë	Ë	×KÉÜÛ™	Ë	ÜÙ[ÛÎ–ÖÉÛ]]IË	İÚ]›ÈÛİ[™	×KÉÜÛİ[™	Ë	İÚ]Ûİ[™	×W_WWKØN‰ÉËÎ‰ÛÛÜ	ËÛ™‰ÛWGBwÓ°¢$Ä²çf–FVô†–FS×¶3¢v76WG2rÆ–C¢	ù¹rÆã¢t†–FRF†Rf–FVòrÆc¥µ²wBrÂt†–FRF†Rf–FVòuÕÒÆC§·×Ó°¢Ğ¢Ö6F6‚†R—·Ğ¢6öç7BvÖTVÃÒ‚“ÓæFö7VÖVçBævWDVÆVÖVçD'”–B‚vvÖRr“°¢6öç7B76WEW&ÃÖÓç¶6öç7Bv–CÒ‡v–æF÷rå$µÄ’bgv–æF÷rå$µÄ’æ–B—ÇÂrs·&WGW&â†bfv–B“ò‚rö’ö76WBòr¶Væ6öFUU$”6ö×öæVçB†v–B’²ròr·7G&–æræVæ6öFUU$”6ö×öæVçB†’“¢rwÓ°¢gVæ7F–öâ7G–ÆR‚—°¢–b†Fö7VÖVçBævWDVÆVÖVçD'”–B‚w&³#Gf–B×7G–ÆRr’—&WGW&ã°¢6öç7B7CÖFö7VÖVçBæ7&VFTVÆVÖVçB‚w7G–ÆRr“·7Bæ–CÒw&³#Gf–B×7G–ÆRs°¢7BçFW‡D6öçFVçCÒr7&³#Gf–G·÷6—F–öã¦'6öÇWFS¶–ç6WC£·v–GFƒ£S¶†V–v‡C£S¶ö&¦V7BÖf—C¦6÷fW#¶ö&¦V7B×÷6—F–öã¦6VçFW#¶&6¶w&÷VæC¢3¶F—7Æ“¦æöæS·¢Ö–æFWƒ£·ö–çFW"ÖWfVçG3¦æöæWÒs°¢Fö7VÖVçBæ†VBæVæD6†–ÆB‡7B“°¢Ğ¢ÆWBÆ7E66VæSÒrs°¢gVæ7F–öâ7F÷f–FVò‡&VÖ÷fR—°¢6öç7BVÃÖFö7VÖVçBævWDVÆVÖVçD'”–B‚w&³#Gf–Br“¶–b‚VÂ—&WGW&ã°¢G'—¶VÂçW6R‚—Ö6F6‚†R—·Ğ¢–b‡&VÖ÷fR—·G'—¶VÂç&VÖ÷fTGG&–'WFR‚w7&2r“¶VÂæÆöB‚—Ö6F6‚†R—·Ó·G'—¶VÂç&VÖ÷fR‚—Ö6F6‚†R—·×Ğ¢VÇ6W·G'—¶VÂç7G–ÆRæF—7Æ“ÒvæöæRwÖ6F6‚†R—·×Ğ¢Ğ¢6öç7B66W3×°¢f–FVò…‚Æ"—°¢7G–ÆR‚“°¢6öç7BSÖ76WEW&Â†"æ“¶–b‚R—&WGW&ã°¢6öç7BsÖvÖTVÂ‚“¶–b‚r—&WGW&ã°¢ÆWBVÃÖFö7VÖVçBævWDVÆVÖVçD'”–B‚w&³#Gf–Br“°¢–b‚VÂ—°¢VÃÖFö7VÖVçBæ7&VFTVÆVÖVçB‚wf–FVòr“¶VÂæ–CÒw&³#Gf–Bs¶VÂçÆ—4–æÆ–æS×G'VS¶VÂç6WDGG&–'WFR‚wÆ—6–æÆ–æRrÂrr“¶VÂç6WDGG&–'WFR‚wvV&¶—B×Æ—6–æÆ–æRrÂrr“¶VÂç6WDGG&–'WFR‚w&VÆöBrÂvWFòr“°¢6öç7B7cÖrçVW'•6VÆV7F÷"‚v6çf2r“¶–b†7bbf7bç&VçDæöFSÓÓÖrg.insertBefore(el,cv.nextSibling);else g.appendChild(el);
+ if(!window.RKS_SNOWASK){
+  window.RKS_SNOWASK=1;
+  const s=document.createElement('script');
+  s.src='js/61-snow.js?v='+Date.now();
+  s.async=false;
+  document.head.appendChild(s);
+ }
+ // The Studio's phone build bar. Small, does nothing until a Studio opens, and it is the one file
+ // that makes placing a block a single tap.
+ if(!window.RKS_TOUCHASK){
+  window.RKS_TOUCHASK=1;
+  const b=document.createElement('script');
+  b.src='js/62-studio-touch.js?v='+Date.now();
+  b.async=false;
+  document.head.appendChild(b);
+ }
+ // A page for every game: #/game/<id>, so a game can be looked at and sent to a friend.
+ if(!window.RKS_GAMEPAGEASK){
+  window.RKS_GAMEPAGEASK=1;
+  const p=document.createElement('script');
+  p.src='js/63-game-pages.js?v='+Date.now();
+  p.async=false;
+  document.head.appendChild(p);
+ }
+ // The old text-script add-on (60d) is no longer fetched: the Code tab is block coding now.
+})();
+/* ---------- clicks inside the Studio belong to the Studio ----------
+   A catch-all handler in 06 turns anything tagged data-u into a link to a player's profile. The
+   Studio also tags the screen UI it draws over the viewport with data-u (it is the object's
+   number), so clicking a panel, label, bar or button in the editor jumped out to #/user/0 and lost
+   whatever level was being made. Nothing inside the Studio is a profile link, so those clicks stop
+   here. This file is stamped with its own timestamp on every deploy, so the fix is never served
+   from a browser's cache. */
+(function(){
+ if(window.RKSTUCLICK)return;
+ window.RKSTUCLICK=1;
+ document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t&&t.closest&&t.closest('#stu [data-u]'))e.stopPropagation();
+ },true);
+})();
+/* ---------- videos that fill the whole game screen ---------- */
+(function(){
+ if(window.RK24VIDEO)return;
+ window.RK24VIDEO=1;
+ try{
+  if(typeof CATS!=='undefined'){const c=CATS.find(x=>x[0]==='assets');if(c)c[1]='Pictures, videos and sound'}
+ }catch(e){}
+ try{
+  if(typeof BLK!=='undefined'){
+   BLK.video={c:'assets',ic:'ğŸ¬',n:'Play a video across the whole screen',f:[['t','Play video '],['a','asset',{kind:'vid'}],['t',' across the whole screen '],['k','sel',{o:[['loop','on repeat'],['once','once']]}],['t',', '],['snd','sel',{o:[['mute','with no sound'],['sound','with sound']]}]],d:{a:'',k:'loop',snd:'mute'}};
+   BLK.videoHide={c:'assets',ic:'ğŸ›‘',n:'Hide the video',f:[['t','Hide the video']],d:{}};
+  }
+ }catch(e){}
+ const gameEl=()=>document.getElementById('game');
+ const assetUrl=a=>{const gid=(window.RKPLAY&&window.RKPLAY.id)||'';return (a&&gid)?('/api/asset/'+encodeURIComponent(gid)+'/'+encodeURIComponent(a)):''};
+ function style(){
+  if(document.getElementById('rk24vid-style'))return;
+  const st=document.createElement('style');st.id='rk24vid-style';
+  st.textContent='#rk24vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#000;display:none;z-index:0;pointer-events:none}';
+  document.head.appendChild(st);
+ }
+ let lastScene='';
+ function stopVideo(remove){
+  const el=document.getElementById('rk24vid');if(!el)return;
+  try{el.pause()}catch(e){}
+  if(remove){try{el.removeAttribute('src');el.load()}catch(e){};try{el.remove()}catch(e){}}
+  else{try{el.style.display='none'}catch(e){}}
+ }
+ const cases={
+  video(X,b){
+   style();
+   const u=assetUrl(b.a);if(!u)return;
+   const g=gameEl();if(!g)return;
+   let el=document.getElementById('rk24vid');
+   if(!el){
+    el=document.createElement('video');el.id='rk24vid';el.playsInline=true;el.setAttribute('playsinline','');el.setAttribute('webkit-playsinline','');el.setAttribute('preload','auto');
+    const cv=g.querySelector('canvas');if(cv&&cv.parentNode===g)g.insertBefore(el,cv.nextSibling);else g.appendChild(el);
    }
    if(el.dataset.src!==u){el.dataset.src=u;el.src=u;try{el.load()}catch(e){}}
    el.loop=b.k!=='once';
@@ -109,17 +163,17 @@ NÂ‹ÊˆKKKKKKKKKHšY[ÜÈ]š[HÚÛHØ[YHØÜ™Y[ˆKKKKKKKKKH
    SKX.run=function(b,run,now,X){
     const f=b&&cases[b.t];
     if(f){try{f(X||{},b)}catch(e){}return}
-    return prev(b,Run,now,X);
+    return prev(b,run,now,X);
    };
   }
  }catch(e){}
  try{
-  if(typeof SKX!=='undefined&&SKX&&typeof SKX.tick==='function'){
+  if(typeof SKX!=='undefined'&&SKX&&typeof SKX.tick==='function'){
    const prevTick=SKX.tick.bind(SKX);
    SKX.tick=function(t,dt,X){
     try{
      const g=gameEl();
-     const k=(g&&g.style.display!=='none')?(X&&X.S&&X.sS.uuid)||'':'';
+     const k=(g&&g.style.display!=='none')?(X&&X.S&&X.S.uuid)||'':'';
      if(k!==lastScene){lastScene=k;if(!k)stopVideo(true)}
     }catch(e){}
     return prevTick(t,dt,X);
