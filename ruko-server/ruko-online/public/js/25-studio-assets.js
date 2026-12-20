@@ -8,7 +8,29 @@
  const MAXIMG=240000,MAXSND=300000;
  const cache={};
  const ge=()=>{try{return typeof GE==='undefined'?null:GE}catch(e){return null}};
- const gid=()=>{const g=ge();return (g&&g.id)||''};
+ /* Every new Studio game gets a stable id at once, so sounds and pictures can be uploaded before
+    the game is published. Test play and Publish then use that same id. */
+ const stableId=g=>{if(!g)return '';if(g.editId){if(!g.id)g.id=g.editId;return g.editId}if(!/^c\d{10,14}$/.test(g.id||''))g.id='c'+Date.now();return g.id};
+ const gid=()=>stableId(ge());
+ try{
+  if(typeof window.pub==='function'){
+   const op=window.pub;
+   window.pub=function(col,item){
+    if(col==='games'&&item&&item.objs){const g=ge();if(g&&!g.editId){const id=stableId(g);if(id)item.id=id}}
+    return op.apply(this,arguments);
+   };
+  }
+ }catch(e){}
+ try{
+  if(typeof window.play==='function'){
+   const opl=window.play;
+   window.play=function(g,srv){
+    if(g&&g.objs&&g.mode==='custom'&&!srv){const g2=ge();if(g2&&!g2.editId){const id=stableId(g2);if(id)g.id=id;
+     if(typeof play0==='function')return play0(g);}}
+    return opl.apply(this,arguments);
+   };
+  }
+ }catch(e){}
  const list=()=>{const c=cache[gid()];return (c&&c.list)||[]};
  const say=m=>{try{typeof toast==='function'?toast(m):console.log(m)}catch(e){}};
 
@@ -35,9 +57,9 @@
    const k=f[0],ty=f[1],op=f[2];
    if(k=='t')return '<span class="bt">'+esc(ty)+'</span>';
    const v=getKey(b,k),a='data-bp="'+path+'" data-bk="'+k+'"';
-   if(ty=='text')return '<input class="bi" '+a+' value="'+esc(v)+'" maxlength="80" placeholder="'+esc((op&&op.ph)||'')+'" size="'+Math.max(6,Math.min(18,String(v).length+2))+'">';
-   if(ty=='num'){const o2=op||NUM;return '<input class="bi n" type="number" '+a+' value="'+(+v)+'" min="'+o2.min+'" max="'+o2.max+'" step="'+(o2.step||1)+'">'}
-   if(ty=='col')return '<input class="bi c" type="color" '+a+' value="'+esc(v||'#ffffff')+'">';
+   if(ty=='text')return '<input class="bi" '+a+' value="'+esc(v)+'" maxlength="80" placeholder="'+esc((op&&op.ph)||'')+'" size="'+Math.max(6,Math.min(18,String(v).length+2))+'"';
+   if(ty=='num'){const o2=op||NUM;return '<input class="bi n" type="number" '+a+' value="'+(+v)+'" min="'+o2.min+'" max="'+o2.max+'" step="'+(o2.step||1)+'"'}
+   if(ty=='col')return '<input class="bi c" type="color" '+a+' value="'+esc(v||'#ffffff')+'"';
    if(ty=='sel')return '<select class="bi" '+a+'>'+op.o.map(x=>'<option value="'+x[0]+'" '+(String(x[0])==String(v)?'selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select>';
    if(ty=='obj'){const has=objs.some(x=>x[0]==v&&v);return '<select class="bi" '+a+'><option value="">(choose an object)</option>'+(has?'':'<option value="'+esc(v)+'" selected>(deleted object)</option>')+objs.map(x=>'<option value="'+x[0]+'" '+(x[0]==v?'selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select>'}
    if(ty=='asset'){
