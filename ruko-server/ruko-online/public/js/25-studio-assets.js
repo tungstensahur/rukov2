@@ -1,11 +1,11 @@
 /* ---------- v25: uploading pictures and sounds for a game ---------- */
 /* Adds the "picture" and "sound" pickers inside the block editor: choose something already
-   uploaded, or press ＋ Upload to add a new one. Uploads are shrunk in the browser before they
-   are sent, so a phone screenshot still fits through the server's size limits. */
+   uploaded, or press ＋ Upload to add a new one. */
 (function(){
  if(window.RKSTUDIOASSETS)return;
  window.RKSTUDIOASSETS=1;
  const MAXIMG=240000,MAXSND=300000;
+ const MAXVID=34000000;
  const cache={};
  const ge=()=>{try{return typeof GE==='undefined'?null:GE}catch(e){return null}};
  /* Every new Studio game gets a stable id at once, so sounds and pictures can be uploaded before
@@ -57,7 +57,7 @@
    const k=f[0],ty=f[1],op=f[2];
    if(k=='t')return '<span class="bt">'+esc(ty)+'</span>';
    const v=getKey(b,k),a='data-bp="'+path+'" data-bk="'+k+'"';
-   if(ty=='text')return '<input class="bi" '+a+' value="'+esc(v)+'" maxlength="80" placeholder="'+esc((op&&op.ph)||'')+'" size="'+Math.max(6,Math.min(18,String(v).length+2))+'">';
+   if(ty=='text')return '<input class="bi" '+a+' value="'+esc(v)+'" maxlength="80" placeholder="'+esc((op&&op.ph)||'')+'" size="'+Math.max(6,Math.min(18,String(v).length+2))+'" >';
    if(ty=='num'){const o2=op||NUM;return '<input class="bi n" type="number" '+a+' value="'+(+v)+'" min="'+o2.min+'" max="'+o2.max+'" step="'+(o2.step||1)+'">'}
    if(ty=='col')return '<input class="bi c" type="color" '+a+' value="'+esc(v||'#ffffff')+'">';
    if(ty=='sel')return '<select class="bi" '+a+'>'+op.o.map(x=>'<option value="'+x[0]+'" '+(String(x[0])==String(v)?'selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select>';
@@ -106,7 +106,7 @@
   if(!g)return say('Save this game once, then you can upload.');
   const inp=document.createElement('input');
   inp.type='file';
-  inp.accept=kind=='snd'?'audio/*':'image/*';
+  inp.accept=kind=='snd'?'audio/*':kind=='vid'?'video/*':'image/*';
   inp.style.display='none';
   document.body.appendChild(inp);
   inp.onchange=()=>{
@@ -115,7 +115,8 @@
    if(!f)return;
    const done=data=>{
     if(!data)return;
-    if(data.length>(kind=='snd'?MAXSND:MAXIMG))return say(kind=='snd'?'That sound is too big. Try one under 250 KB.':'That picture is too big. Try a smaller one.');
+    if(kind=='vid'){if(data.length>MAXVID)return say('That video is too big. Videos can be up to 25 MB.');}
+    else if(data.length>(kind=='snd'?MAXSND:MAXIMG))return say(kind=='snd'?'That sound is too big. Try one under 250 KB.':'That picture is too big. Try a smaller one.');
     ensureServerGame().then(id=>{
      if(!id)return;
      if(id.error){say(id.error);return}
@@ -136,7 +137,7 @@
    };
    const fr=new FileReader();
    fr.onload=()=>{
-    if(kind=='snd')return done(fr.result);
+    if(kind!='img')return done(fr.result);
     const im=new Image();
     im.onload=()=>{
      try{
