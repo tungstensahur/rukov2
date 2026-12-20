@@ -181,12 +181,16 @@ main:has(#stu){max-width:1700px;padding-left:10px;padding-right:10px}
   if(sp)sp.parentNode.insertBefore(chip,sp);else top.appendChild(chip);
  }
 
- /* fit the studio to the window once it is on screen, whatever sits above it */
+ /* fit the studio to the window once it is on screen, whatever sits above it.
+    The offset is measured in the page, not on the screen: a screen position changes every time the
+    page is scrolled, which used to make the Studio grow on every tick while scrolling. Phones let
+    the stylesheet size the Studio with dvh, so no inline height is written there. */
  function fit(){
   const stu=document.getElementById('stu');
   if(!stu)return;
-  const top=stu.getBoundingClientRect().top;
-  if(top<=0)return;
+  if(innerWidth<=980){if(stu.style.height){stu.style.height='';stu.style.minHeight=''}return}
+  const top=Math.round(stu.getBoundingClientRect().top+(window.pageYOffset||window.scrollY||0));
+  if(top<0)return;
   const h=Math.max(420,Math.round(innerHeight-top-14));
   if(Math.abs((parseFloat(stu.style.height)||0)-h)>4){stu.style.height=h+'px';stu.style.minHeight=Math.min(520,h)+'px'}
  }

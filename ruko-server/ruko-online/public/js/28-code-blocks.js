@@ -63,7 +63,7 @@
   if(!c)return false;
   if(c.v==='chance')return Math.random()*100<nz(c.n,0);
   const a=getV(X,c.v),b=c.v2?getV(X,c.v2):nz(c.n,0);
-  return c.o==='>'?a>b:c.o==='<'?a<b:Math.abs(a-b)<.001;
+  return c.o==='>'?a>b:c.o==='<'?a<b:c.o==='>='?a>=b:c.o==='<='?a<=b:c.o==='!='?Math.abs(a-b)>.001:Math.abs(a-b)<.001;
  }
  function hudEl(){
   let el=document.getElementById('rk24hud');
