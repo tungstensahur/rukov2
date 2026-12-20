@@ -57,9 +57,9 @@
    const k=f[0],ty=f[1],op=f[2];
    if(k=='t')return '<span class="bt">'+esc(ty)+'</span>';
    const v=getKey(b,k),a='data-bp="'+path+'" data-bk="'+k+'"';
-   if(ty=='text')return '<input class="bi" '+a+' value="'+esc(v)+'" maxlength="80" placeholder="'+esc((op&&op.ph)||'')+'" size="'+Math.max(6,Math.min(18,String(v).length+2))+'"';
-   if(ty=='num'){const o2=op||NUM;return '<input class="bi n" type="number" '+a+' value="'+(+v)+'" min="'+o2.min+'" max="'+o2.max+'" step="'+(o2.step||1)+'"'}
-   if(ty=='col')return '<input class="bi c" type="color" '+a+' value="'+esc(v||'#ffffff')+'"';
+   if(ty=='text')return '<input class="bi" '+a+' value="'+esc(v)+'" maxlength="80" placeholder="'+esc((op&&op.ph)||'')+'" size="'+Math.max(6,Math.min(18,String(v).length+2))+'\">';
+   if(ty=='num'){const o2=op||NUM;return '<input class="bi n" type="number" '+a+' value="'+(+v)+'" min="'+o2.min+'" max="'+o2.max+'" step="'+(o2.step||1)+'\">'}
+   if(ty=='col')return '<input class="bi c" type="color" '+a+' value="'+esc(v||'#ffffff')+'\">';
    if(ty=='sel')return '<select class="bi" '+a+'>'+op.o.map(x=>'<option value="'+x[0]+'" '+(String(x[0])==String(v)?'selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select>';
    if(ty=='obj'){const has=objs.some(x=>x[0]==v&&v);return '<select class="bi" '+a+'><option value="">(choose an object)</option>'+(has?'':'<option value="'+esc(v)+'" selected>(deleted object)</option>')+objs.map(x=>'<option value="'+x[0]+'" '+(x[0]==v?'selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select>'}
    if(ty=='asset'){
