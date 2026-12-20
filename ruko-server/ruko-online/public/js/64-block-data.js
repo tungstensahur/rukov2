@@ -60,7 +60,7 @@
 
   const SIMPLE = new Set([
     'say', 'broadcast', 'hudText', 'hudValue', 'hudClear', 'uiText', 'uiShow', 'wait', 'score', 'var', 'coins',
-    'tp', 'respawn', 'win', 'sound', 'playsound', 'music', 'musicStop', 'silence', 'show', 'color', 'move', 'spin',
+    'tp', 'respawn', 'win', 'sound', 'playsound', 'music', 'musicStop', 'video', 'videoHide', 'silence', 'show', 'color', 'move', 'spin',
     'shake', 'burst', 'if', 'rep', 'forever', 'waitUntil', 'stop', 'clone', 'warp', 'sky', 'timeOfDay', 'fog',
     'fogCol', 'rain', 'snow', 'weatherOff', 'randvar', 'mathvar', 'heal', 'hurt', 'setHealth', 'phys', 'launch',
     'freeze', 'flash', 'bar', 'explode', 'emit', 'chase', 'damageNear', 'despawn', 'resetPos', 'texture', 'bounce',
@@ -77,6 +77,8 @@
     uiText: 'Changes a Label, Bar or Button made in the Toolbox. {score}, {coins}, {hp}, {A}…{F} fill in live.',
     uiShow: 'Shows or hides a Label, Bar, Panel or Button while the game runs.',
     silence: 'Stops looping music and every uploaded sound at once.',
+    video: 'Plays an uploaded video across the whole screen. The video fills the screen and cuts off the edges to fit. Turn on sound only if you want it heard.',
+    videoHide: 'Stops the video and hides it from the screen.',
     say: 'Shows a message under the crosshair for a few seconds.',
     broadcast: 'Puts a line in the in-game chat.',
     score: 'Adds to the score or sets it to a number.',
